@@ -1,0 +1,591 @@
+% =============================================================================
+% APRESENTAÇÃO CINEDOOM CLI (AED 1) — baseada no modelo de cartões, etiquetas e faixas
+% Tema UFG (capa, divisórias e encerramento) + slides de conteúdo desenhados em TikZ.
+% Compilar: tectonic -X compile apresentacao-cinedoom.tex
+% =============================================================================
+\documentclass[aspectratio=169,t,xcolor=table]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{calc,shapes.geometric,arrows.meta}
+\definecolor{casoP}{HTML}{DCEBFA}\definecolor{casoA}{HTML}{FFF1CC}
+\newif\ifreserva
+
+\usetheme{Ufg}
+\graphicspath{{figs/}}
+\setbeamersize{text margin left=0.05\textwidth, text margin right=0.05\textwidth}
+
+% ------------------------------------------------------------------ cores
+\definecolor{Navy}{RGB}{0,92,161}        % INFBlue
+\definecolor{Claro}{RGB}{226,238,248}
+\definecolor{Fundo}{RGB}{245,247,250}
+\definecolor{Borda}{RGB}{220,226,234}
+\definecolor{Texto}{RGB}{33,33,33}
+\definecolor{Cinza}{RGB}{100,116,139}
+\definecolor{Destaque}{RGB}{255,193,7}   % LightOrange do tema
+\definecolor{Principal}{RGB}{0,114,185}  % casos principais (azul)
+\definecolor{Apoio}{RGB}{240,170,20}     % casos de apoio (amarelo)
+\definecolor{PFront}{RGB}{0,114,185}
+\definecolor{PBack}{RGB}{91,141,8}
+\definecolor{PInt}{RGB}{240,170,20}
+\definecolor{PExt}{RGB}{142,36,170}
+\definecolor{PDados}{RGB}{214,96,96}
+
+\newcommand{\inc}{\guillemotleft include\guillemotright}
+\newcommand{\ext}{\guillemotleft extend\guillemotright}
+
+% ------------------------------------------------------------------ layout base
+\newcommand{\setLayoutClean}{\usebackgroundtemplate{}\setDefaultConfig}
+
+\newcommand{\slideDiagrama}[2]{%
+    \begin{frame}[plain]
+        \vspace{0.12cm}\centering
+        {\normalsize\sffamily\bfseries\color{UFGBlue} #1}\par\vspace{0.08cm}\vfill
+        \makebox[\textwidth][c]{\includegraphics[width=0.96\paperwidth,height=0.86\paperheight,keepaspectratio]{#2}}%
+        \vfill
+    \end{frame}}
+\newcommand{\slideDiagramaR}[2]{%
+    \begin{frame}[plain,noframenumbering]
+        \vspace{0.12cm}\centering
+        {\normalsize\sffamily\bfseries\color{UFGBlue} #1}\par\vspace{0.08cm}\vfill
+        \makebox[\textwidth][c]{\includegraphics[width=0.96\paperwidth,height=0.86\paperheight,keepaspectratio]{#2}}%
+        \vfill
+    \end{frame}}
+\newcommand{\slideRegiao}[3]{%
+    \begin{frame}[plain]
+        \vspace{0.12cm}\centering
+        {\normalsize\sffamily\bfseries\color{UFGBlue} #1}\par\vspace{0.08cm}\vfill
+        \makebox[\textwidth][c]{\includegraphics[trim=#3,clip,width=0.96\paperwidth,height=0.86\paperheight,keepaspectratio]{#2}}%
+        \vfill
+    \end{frame}}
+
+\AtBeginSection[]{%
+    \setLayout{mainpoint}\setBGColor{UFGBlue}%
+    \begin{frame}[plain,noframenumbering]{}\frametitle{\fonteTela\LARGE\insertsectionnumber.\ \insertsectionhead}\end{frame}%
+    \setLayoutClean}
+
+% ponto em pt a partir do canto superior esquerdo da página (160 x 90 mm)
+\newcommand{\pto}[2]{($(current page.north west)+({(#1)*1pt},{-(#2)*1pt})$)}
+
+% fundo: etiqueta-escura etiqueta-clara título subtítulo
+\newcommand{\fundo}[4]{%
+  \fill[Fundo] (current page.south west) rectangle (current page.north east);
+  \shade[left color=Navy, right color=UFGBlue]
+    (current page.south west) rectangle ($(current page.south east)+(0,14pt)$);
+  \node[anchor=north west, inner xsep=5pt, inner ysep=2.3pt, fill=Navy, rounded corners=6pt, text=white,
+        font=\sffamily\fontsize{5.5pt}{6.4pt}\selectfont\bfseries] (pa) at \pto{25}{12} {#1};
+  \node[anchor=west, inner xsep=5pt, inner ysep=2.3pt, fill=Claro, rounded corners=6pt, text=Navy,
+        font=\sffamily\fontsize{5.5pt}{6.4pt}\selectfont\bfseries] at ($(pa.east)+(4pt,0)$) {#2};
+  \node[anchor=north west, inner sep=0pt, text=Navy, text width=380pt, align=flush left] at \pto{25}{27}
+    {\fontsize{15pt}{17pt}\selectfont\bfseries #3\par};
+  \node[anchor=north west, inner sep=0pt, text=Cinza, text width=404pt, align=flush left] at \pto{25}{50}
+    {\fontsize{7.3pt}{9.2pt}\selectfont #4\par};
+  \node[anchor=north east, inner sep=0pt] at \pto{429}{12}
+    {\includegraphics[height=20pt]{lib/logos/INF-compact-black.png}};
+  \node[anchor=south west, inner sep=0pt, text=white] at \pto{25}{251}
+    {\fontsize{4.8pt}{5.5pt}\selectfont Algoritmos e Estruturas de Dados 1 · CineDoom CLI · UFG/INF};
+  \node[anchor=south east, inner sep=0pt, text=white] at \pto{429}{251}
+    {\fontsize{5pt}{5.5pt}\selectfont CineDoom \quad|\quad \ifreserva Reserva\else\insertframenumber\ / \inserttotalframenumber\fi};
+}
+
+% marca de destaque (canto dos quadros)
+\newcommand{\gota}[2]{\fill[Destaque] \pto{#1}{#2} circle (3.2pt); \fill[Destaque] \pto{#1}{#2} rectangle ++(3.2pt,3.2pt);}
+
+% cartão com barra lateral: x y larg alt cor título texto
+\newcommand{\cartao}[7]{%
+  \fill[white] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+#4};
+  \draw[Borda, line width=0.5pt] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+#4};
+  \fill[#5] \pto{#1}{#2} rectangle \pto{#1+3}{#2+#4};
+  \node[anchor=north west, inner sep=0pt, text=Navy, text width={(#3-18)*1pt}, align=flush left] at \pto{#1+11}{#2+6}
+    {\fontsize{8.4pt}{10pt}\selectfont\bfseries #6\par\vspace{2pt}
+     {\color{Texto}\fontsize{6.6pt}{8.3pt}\selectfont\mdseries #7\par}};
+}
+
+% faixa larga: y alt cor título texto
+\newcommand{\faixa}[5]{%
+  \fill[white] \pto{25}{#1} rectangle \pto{429}{#1+#2};
+  \draw[Borda, line width=0.5pt] \pto{25}{#1} rectangle \pto{429}{#1+#2};
+  \fill[#3] \pto{25}{#1} rectangle \pto{28}{#1+#2};
+  \node[anchor=west, inner sep=0pt, text=Navy, text width=104pt, align=flush left] at \pto{38}{#1+#2/2}
+    {\fontsize{7.8pt}{9.2pt}\selectfont\bfseries #4\par};
+  \node[anchor=west, inner sep=0pt, text=Texto, text width=274pt, align=flush left] at \pto{146}{#1+#2/2}
+    {\fontsize{6.7pt}{8.4pt}\selectfont #5\par};
+}
+
+% quadro de número (claro e escuro): x y larg alt número rótulo detalhe
+\newcommand{\tile}[7]{%
+  \fill[white] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+#4};
+  \draw[Borda, line width=0.5pt] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+#4};
+  \gota{#1+#3-11}{#2+11}
+  \node[anchor=north west, inner sep=0pt, text=Navy] at \pto{#1+11}{#2+7} {\fontsize{24pt}{26pt}\selectfont\bfseries #5\par};
+  \node[anchor=north west, inner sep=0pt, text=Navy, text width={(#3-22)*1pt}, align=flush left] at \pto{#1+11}{#2+37}
+    {\fontsize{7.6pt}{9.2pt}\selectfont\bfseries #6\par\vspace{1.5pt}{\color{Cinza}\fontsize{6.4pt}{8pt}\selectfont\mdseries #7\par}};
+}
+\newcommand{\tileD}[7]{%
+  \fill[Navy] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+#4};
+  \gota{#1+#3-11}{#2+11}
+  \node[anchor=north west, inner sep=0pt, text=white] at \pto{#1+11}{#2+7} {\fontsize{24pt}{26pt}\selectfont\bfseries #5\par};
+  \node[anchor=north west, inner sep=0pt, text=white, text width={(#3-22)*1pt}, align=flush left] at \pto{#1+11}{#2+37}
+    {\fontsize{7.6pt}{9.2pt}\selectfont\bfseries #6\par\vspace{1.5pt}{\color{white!85!Navy}\fontsize{6.4pt}{8pt}\selectfont\mdseries #7\par}};
+}
+
+% cartão de decisão numerado: x y larg alt número título etiqueta texto
+\newcommand{\decisao}[8]{%
+  \fill[white] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+#4};
+  \draw[Borda, line width=0.5pt] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+#4};
+  \fill[Destaque] \pto{#1+15}{#2+15} circle (7.5pt);
+  \node[text=Navy, inner sep=0pt] at \pto{#1+15}{#2+15} {\fontsize{8pt}{9pt}\selectfont\bfseries #5\par};
+  \node[anchor=west, inner sep=0pt, text=Navy, text width={(#3-36)*1pt}, align=flush left] at \pto{#1+28}{#2+15}
+    {\fontsize{7.8pt}{9pt}\selectfont\bfseries #6\par};
+  \node[anchor=north west, inner xsep=3.5pt, inner ysep=1.6pt, draw=UFGBlue, fill=white, rounded corners=3pt,
+        text=UFGBlue, line width=0.6pt, font=\sffamily\fontsize{5.2pt}{6pt}\selectfont\bfseries] at \pto{#1+10}{#2+29} {#7};
+  \node[anchor=north west, inner sep=0pt, text=Texto, text width={(#3-20)*1pt}, align=flush left] at \pto{#1+10}{#2+43}
+    {\fontsize{6.5pt}{8.2pt}\selectfont #8\par};
+}
+
+% linha compacta: y alt cor nome texto rótulo cor-do-texto-do-rótulo
+\newcommand{\linha}[7]{%
+  \fill[white] \pto{25}{#1} rectangle \pto{429}{#1+#2};
+  \draw[Borda, line width=0.5pt] \pto{25}{#1} rectangle \pto{429}{#1+#2};
+  \fill[#3] \pto{25}{#1} rectangle \pto{28}{#1+#2};
+  \node[anchor=west, inner sep=0pt, text=Navy, text width=120pt, align=flush left] at \pto{36}{#1+#2/2}
+    {\fontsize{7pt}{8.2pt}\selectfont\bfseries #4\par};
+  \node[anchor=west, inner sep=0pt, text=Texto, text width=196pt, align=flush left] at \pto{160}{#1+#2/2}
+    {\fontsize{6.6pt}{8pt}\selectfont #5\par};
+  \node[anchor=east, inner xsep=4pt, inner ysep=1.6pt, fill=#3, rounded corners=3pt, text=#7,
+        font=\sffamily\fontsize{5.3pt}{6.2pt}\selectfont\bfseries] at \pto{421}{#1+#2/2} {#6};
+}
+
+% linha com símbolo: y alt imagem nome texto
+\newcommand{\linhasimb}[5]{%
+  \fill[white] \pto{25}{#1} rectangle \pto{429}{#1+#2};
+  \draw[Borda, line width=0.5pt] \pto{25}{#1} rectangle \pto{429}{#1+#2};
+  \fill[Navy] \pto{25}{#1} rectangle \pto{28}{#1+#2};
+  \node[inner sep=0pt] at \pto{80}{#1+#2/2} {\includegraphics[height=\dimexpr #2pt-8pt\relax,width=92pt,keepaspectratio]{#3}};
+  \node[anchor=west, inner sep=0pt, text=Navy, text width=96pt, align=flush left] at \pto{140}{#1+#2/2}
+    {\fontsize{7.4pt}{8.6pt}\selectfont\bfseries #4\par};
+  \node[anchor=west, inner sep=0pt, text=Texto, text width=180pt, align=flush left] at \pto{244}{#1+#2/2}
+    {\fontsize{6.7pt}{8.2pt}\selectfont #5\par};
+}
+
+% passo numerado: x y larg alt número texto [etiqueta] [cor-etiqueta] [cor-texto-etiqueta]
+\newcommand{\passo}[9]{%
+  \fill[white] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+#4};
+  \draw[Borda, line width=0.5pt] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+#4};
+  \fill[Destaque] \pto{#1+14}{#2+#4/2} circle (6.2pt);
+  \node[text=Navy, inner sep=0pt] at \pto{#1+14}{#2+#4/2} {\fontsize{6.8pt}{8pt}\selectfont\bfseries #5\par};
+  \node[anchor=west, inner sep=0pt, text=Texto, text width={(#3-92)*1pt}, align=flush left] at \pto{#1+26}{#2+#4/2}
+    {\fontsize{6.8pt}{8.2pt}\selectfont #6\par};
+  \node[anchor=east, inner xsep=4pt, inner ysep=1.6pt, fill=#8, rounded corners=3pt, text=#9,
+        font=\sffamily\fontsize{5.2pt}{6pt}\selectfont\bfseries] at \pto{#1+#3-7}{#2+#4/2} {#7};
+}
+
+% seta encadeada (chevron): x y larg alt cor-fundo cor-texto título texto
+\newcommand{\chev}[8]{%
+  \fill[#5] \pto{#1}{#2} -- \pto{#1+#3-10}{#2} -- \pto{#1+#3}{#2+#4/2} -- \pto{#1+#3-10}{#2+#4}
+            -- \pto{#1}{#2+#4} -- \pto{#1+10}{#2+#4/2} -- cycle;
+  \node[anchor=west, inner sep=0pt, text=#6, text width={(#3-30)*1pt}, align=flush left] at \pto{#1+17}{#2+#4/2}
+    {\fontsize{7pt}{8.4pt}\selectfont\bfseries #7\par\vspace{1pt}{\fontsize{5.8pt}{7pt}\selectfont\mdseries #8\par}};
+}
+
+% cartão de relacionamento com símbolo: x y larg alt cor título texto imagem
+\newcommand{\tipo}[8]{%
+  \fill[white] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+#4};
+  \draw[Borda, line width=0.5pt] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+#4};
+  \fill[#5] \pto{#1}{#2} rectangle \pto{#1+3}{#2+#4};
+  \node[anchor=north west, inner sep=0pt, text=Navy, text width={(#3-110)*1pt}, align=flush left] at \pto{#1+11}{#2+7}
+    {\fontsize{8.4pt}{10pt}\selectfont\bfseries #6\par\vspace{2pt}{\color{Texto}\fontsize{6.5pt}{8.2pt}\selectfont\mdseries #7\par}};
+  \node[inner sep=0pt] at \pto{#1+#3-50}{#2+#4/2} {\includegraphics[width=84pt,height=\dimexpr #4pt-14pt\relax,keepaspectratio]{#8}};
+}
+
+% painel escuro com mensagem principal: x y larg alt etiqueta título texto
+\newcommand{\painel}[7]{%
+  \fill[Navy] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+#4};
+  \gota{#1+#3-11}{#2+11}
+  \node[anchor=north west, inner sep=0pt, text=Destaque] at \pto{#1+13}{#2+12} {\fontsize{5.8pt}{6.6pt}\selectfont\bfseries #5\par};
+  \node[anchor=north west, inner sep=0pt, text=white, text width={(#3-26)*1pt}, align=flush left] at \pto{#1+13}{#2+26}
+    {\fontsize{11pt}{13.5pt}\selectfont\bfseries #6\par};
+  \node[anchor=south west, inner sep=0pt, text=white, text width={(#3-26)*1pt}, align=flush left] at \pto{#1+13}{#2+#4-10}
+    {\fontsize{6.7pt}{8.6pt}\selectfont #7\par};
+}
+
+% cartão de caso de uso padronizado: x y larg alt cor título cabeçalho passos alternativos
+\newcommand{\cucard}[9]{%
+  \fill[white] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+#4};
+  \draw[Borda, line width=0.5pt] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+#4};
+  \fill[#5] \pto{#1}{#2} rectangle \pto{#1+3}{#2+#4};
+  \node[anchor=north west, inner sep=0pt, text=Navy, text width={(#3-18)*1pt}, align=flush left] at \pto{#1+11}{#2+6}
+    {\fontsize{8.2pt}{9.6pt}\selectfont\bfseries #6\par\vspace{2.5pt}
+     {\color{Texto}\fontsize{6.1pt}{7.45pt}\selectfont\mdseries #7\par\vspace{2.5pt}
+      {\color{Navy}\bfseries Fluxo:}\par #8\par\vspace{2.5pt}
+      {\color{Navy}\bfseries Alternativos:}\par #9\par}};
+}
+\newcommand{\cucardL}[9]{%
+  \fill[white] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+#4};
+  \draw[Borda, line width=0.5pt] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+#4};
+  \fill[#5] \pto{#1}{#2} rectangle \pto{#1+3}{#2+#4};
+  \node[anchor=north west, inner sep=0pt, text=Navy, text width={(#3-18)*1pt}, align=flush left] at \pto{#1+11}{#2+6}
+    {\fontsize{8.8pt}{10.4pt}\selectfont\bfseries #6\par\vspace{3pt}
+     {\color{Texto}\fontsize{6.6pt}{8pt}\selectfont\mdseries #7\par\vspace{3pt}
+      {\color{Navy}\bfseries Fluxo:}\par #8\par\vspace{3pt}
+      {\color{Navy}\bfseries Alternativos:}\par #9\par}};
+}
+
+\newfontfamily\fonteTela{Roboto}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic, Ligatures=TeX]
+\renewcommand{\sffamily}{\fonteTela}
+\setmainfont{Roboto}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic, Ligatures=TeX]
+\renewcommand{\familydefault}{\rmdefault}
+
+% ------------------------------------------------------------------ v3: diagrama + painel
+% destaque sobre o diagrama: x0 y0 x1 y1 cor
+\newcommand{\hl}[5]{\draw[#5, line width=1.3pt, rounded corners=3pt, fill=#5, fill opacity=0.10] \pto{#1}{#2} rectangle \pto{#3}{#4};}
+% marcador numerado: x y número
+\newcommand{\mk}[3]{\fill[white] \pto{#1}{#2} circle (6.6pt); \fill[Destaque] \pto{#1}{#2} circle (5.6pt);
+  \node[text=Navy, inner sep=0pt] at \pto{#1}{#2} {\fontsize{6.6pt}{7pt}\selectfont\bfseries #3};}
+% rótulo sobre o diagrama: x y cor-fundo cor-texto texto
+\newcommand{\rot}[5]{\node[anchor=center, inner xsep=3.5pt, inner ysep=1.6pt, fill=#3, rounded corners=3pt, text=#4,
+  font=\sffamily\fontsize{5.6pt}{6.4pt}\selectfont\bfseries] at \pto{#1}{#2} {#5};}
+% marcador em linha de texto
+\newcommand{\nmk}[1]{\tikz[baseline=(n.base)]\node[circle, fill=Destaque, text=Navy, inner sep=0.8pt, minimum size=8.5pt,
+  font=\sffamily\fontsize{5.6pt}{6pt}\selectfont\bfseries](n){#1};}
+% cartão do painel: x y larg alt cor título texto
+\newcommand{\pcard}[7]{%
+  \fill[white] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+#4};
+  \draw[Borda, line width=0.5pt] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+#4};
+  \fill[#5] \pto{#1}{#2} rectangle \pto{#1+3}{#2+#4};
+  \node[anchor=north west, inner sep=0pt, text=Navy, text width={(#3-15)*1pt}, align=flush left] at \pto{#1+9}{#2+5}
+    {\fontsize{7.3pt}{8.6pt}\selectfont\bfseries #6\par\vspace{1.5pt}
+     {\color{Texto}\fontsize{6.3pt}{7.6pt}\selectfont\mdseries #7\par}};
+}
+% linha numerada do painel: x y larg alt número texto
+\newcommand{\pnum}[6]{%
+  \fill[white] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+#4};
+  \draw[Borda, line width=0.5pt] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+#4};
+  \fill[Destaque] \pto{#1+10}{#2+#4/2} circle (5.4pt);
+  \node[text=Navy, inner sep=0pt] at \pto{#1+10}{#2+#4/2} {\fontsize{6.3pt}{7pt}\selectfont\bfseries #5};
+  \node[anchor=west, inner sep=0pt, text=Texto, text width={(#3-27)*1pt}, align=flush left] at \pto{#1+20}{#2+#4/2}
+    {\fontsize{6.3pt}{7.6pt}\selectfont #6\par};
+}
+% caso de uso no painel: x y larg alt cor título cabeçalho passos alternativos
+\newcommand{\pcu}[9]{%
+  \fill[white] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+#4};
+  \draw[Borda, line width=0.5pt] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+#4};
+  \fill[#5] \pto{#1}{#2} rectangle \pto{#1+3}{#2+#4};
+  \node[anchor=north west, inner sep=0pt, text=Navy, text width={(#3-15)*1pt}, align=flush left] at \pto{#1+9}{#2+5}
+    {\fontsize{7.4pt}{8.6pt}\selectfont\bfseries #6\par\vspace{1.5pt}
+     {\color{Texto}\fontsize{5.9pt}{6.7pt}\selectfont\mdseries #7\par\vspace{1.2pt}
+      {\color{Navy}\bfseries Fluxo:}\par #8\par\vspace{1.2pt}
+      {\color{Navy}\bfseries Alternativos:}\par #9\par}};
+}
+
+\newenvironment{tela}{\linespread{1}\fonteTela\selectfont\begin{tikzpicture}[remember picture, overlay]}{\end{tikzpicture}}
+
+% ------------------------------------------------------------------ macros novas (listas encadeadas)
+% nó de lista: x y larg cor texto — desenha [ dado | prox ]
+\newcommand{\lnode}[5]{%
+  \fill[white] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+24};
+  \draw[Borda, line width=0.5pt] \pto{#1}{#2} rectangle \pto{#1+#3}{#2+24};
+  \fill[#4] \pto{#1}{#2} rectangle \pto{#1+3}{#2+24};
+  \draw[Borda, line width=0.5pt] \pto{#1+#3-26}{#2} -- \pto{#1+#3-26}{#2+24};
+  \node[anchor=west, inner sep=0pt, text=Navy, font=\sffamily\fontsize{6.6pt}{8pt}\selectfont\bfseries] at \pto{#1+9}{#2+12} {#5};
+  \node[inner sep=0pt, text=Cinza, font=\sffamily\fontsize{5.4pt}{6.4pt}\selectfont] at \pto{#1+#3-13}{#2+7} {prox};
+  \fill[Navy] \pto{#1+#3-13}{#2+16} circle (1.4pt);
+}
+% seta entre nós: x1 y x2
+\newcommand{\larr}[3]{\draw[-{Stealth[length=3.2pt]}, Navy, line width=0.7pt] \pto{#1}{#2+16} -- \pto{#3}{#2+16};}
+% fim da lista: x y
+\newcommand{\lnull}[2]{%
+  \fill[Fundo] \pto{#1}{#2} rectangle \pto{#1+29}{#2+24};
+  \draw[Borda, line width=0.5pt] \pto{#1}{#2} rectangle \pto{#1+29}{#2+24};
+  \node[inner sep=0pt, text=Cinza, font=\sffamily\fontsize{6pt}{7pt}\selectfont\bfseries] at \pto{#1+14.5}{#2+12} {NULL};
+}
+% nome de função/comando no texto: etiqueta em fonte monoespaçada
+\newcommand{\fn}[1]{\tikz[baseline=(fnn.base)]\node[fill=UFGBlue!16, rounded corners=2pt, inner xsep=2.2pt, inner ysep=1pt,
+  text=Navy](fnn){\scalebox{1.15}{\ttfamily\bfseries #1}};}
+% título de coluna: x y larg cor texto
+\newcommand{\coltit}[5]{%
+  \node[anchor=north west, inner sep=0pt, text=Navy, text width={#3*1pt}, align=flush left] at \pto{#1}{#2}
+    {\fontsize{8pt}{9.6pt}\selectfont\bfseries #5\par};
+  \fill[#4] \pto{#1}{#2+12} rectangle \pto{#1+#3}{#2+13.2};
+}
+
+% ------------------------------------------------------------------ identificação
+\setPrimaryColor{UFGBlue}
+\setLogos{lib/logos/INF-compact-white.png}{lib/logos/INF-compact-white.png}
+\title[CineDoom CLI --- AED 1]{CineDoom CLI}
+\subtitle{Sistema de gerenciamento de cinema em C --- Algoritmos e Estruturas de Dados 1}
+\author[Equipe]{\textbf{\textcolor{INFBlue}{Equipe}}\\[3pt]Carlos Eduardo Freire da Silva\\Gabriel Henrique Lourenço Dias\\Kayque Vicente Silva\\Yury Nogueira de Oliveira Silva}
+\institute[UFG/INF]{%
+  Instituto de Informática (INF) --- Universidade Federal de Goiás (UFG)\\
+  Algoritmos e Estruturas de Dados 1 --- Prof. Edmundo\\[4pt]\textbf{2026/2}}
+\date{}
+
+\hypersetup{pdftitle={CineDoom CLI: sistema de gerenciamento de cinema em C},pdfauthor={Carlos Eduardo Freire da Silva, Gabriel Henrique Lourenço Dias, Kayque Vicente Silva, Yury Nogueira de Oliveira Silva}}
+
+\begin{document}
+
+\setLayout{titlepage}
+{\setbeamerfont{title}{size=\fontsize{24pt}{28pt}\selectfont,series=\bfseries}\setbeamercolor{title}{fg=INFBlue}\setbeamerfont{subtitle}{size=\small,series=\mdseries}\setbeamerfont{author}{size=\footnotesize,series=\mdseries}\setbeamerfont{institute}{size=\fontsize{6.5pt}{8pt}\selectfont}\setbeamerfont{date}{size=\scriptsize}
+\frame[noframenumbering]{\titlepage}}
+
+\setLayoutClean
+\begin{frame}[plain,noframenumbering]{Sumário}
+    \vspace{0.3cm}
+    \tableofcontents
+\end{frame}
+
+% =====================================================================
+\section{Visão Geral}
+
+\begin{frame}[plain]\begin{tela}
+  \fundo{1.1}{VISÃO GERAL}{Um cinema no terminal, escrito em C}
+    {Filmes, sessões e ingressos, com os dados salvos em disco}
+  \tile{25}{70}{128}{70}{8}{Funcionalidades}{Cadastrar, listar, excluir, vender e cancelar}
+  \tile{163}{70}{128}{70}{3}{TADs}{Filme, Sessão e Ingresso, cada uma em lista encadeada}
+  \tileD{301}{70}{128}{70}{649}{Linhas de código}{Sem comentários e sem linhas em branco}
+  \faixa{150}{38}{Navy}{O que foi pedido}{Pelo menos 7 funcionalidades, dados guardados em disco entre execuções e TADs bem definidas.}
+  \faixa{194}{38}{Destaque}{Como cumprimos}{8 funcionalidades, 3 arquivos .bin regravados a cada alteração e um módulo (.h e .c) para cada TAD.}
+\end{tela}\end{frame}
+
+\begin{frame}[plain]\begin{tela}
+  \fundo{1.2}{FUNCIONALIDADES}{As oito opções do menu}
+    {Uma opção para cada funcionalidade, em um menu único e sem submenus}
+  \cartao{25}{70}{128}{76}{PFront}{Filmes}{[1] Cadastrar filme\\[0pt] [2] Listar filmes\\[0pt] [3] Excluir filme}
+  \cartao{163}{70}{128}{76}{PBack}{Sessões}{[4] Cadastrar sessão\\[0pt] [5] Listar sessões\\[0pt] [6] Excluir sessão}
+  \cartao{301}{70}{128}{76}{PInt}{Ingressos}{[7] Vender ingresso, com o mapa de assentos\\[0pt] [8] Cancelar ingresso, liberando o assento}
+  \faixa{156}{34}{Navy}{Ordem de uso}{Cadastrar filme, depois sessão, depois vender ingresso: a sessão precisa de um filme e o ingresso precisa de uma sessão.}
+  \faixa{198}{34}{Destaque}{Salvar}{Depois de cadastrar, excluir, vender ou cancelar, o arquivo da lista alterada é regravado.}
+\end{tela}\end{frame}
+
+% =====================================================================
+\section{Estruturas de Dados}
+
+\begin{frame}[plain]\begin{tela}
+  \fundo{2.1}{TADs}{Três TADs, três listas encadeadas}
+    {Cada nó guarda um dado e o endereço do próximo}
+  % filmes
+  \node[anchor=west, inner sep=0pt, text=Navy, font=\sffamily\fontsize{8pt}{9pt}\selectfont\bfseries] at \pto{25}{80} {Filmes};
+  \node[anchor=west, inner sep=0pt, text=Cinza, font=\sffamily\fontsize{5.6pt}{6.4pt}\selectfont] at \pto{25}{91} {início};
+  \draw[-{Stealth[length=3.2pt]}, Navy, line width=0.7pt] \pto{62}{80} -- \pto{95}{80};
+  \lnode{95}{68}{90}{PFront}{Matrix}\larr{172}{68}{201}\lnode{201}{68}{90}{PFront}{Shrek}\larr{278}{68}{307}\lnode{307}{68}{90}{PFront}{Dune}\larr{384}{68}{400}\lnull{400}{68}
+  % sessões
+  \node[anchor=west, inner sep=0pt, text=Navy, font=\sffamily\fontsize{8pt}{9pt}\selectfont\bfseries] at \pto{25}{116} {Sessões};
+  \node[anchor=west, inner sep=0pt, text=Cinza, font=\sffamily\fontsize{5.6pt}{6.4pt}\selectfont] at \pto{25}{127} {início};
+  \draw[-{Stealth[length=3.2pt]}, Navy, line width=0.7pt] \pto{62}{116} -- \pto{95}{116};
+  \lnode{95}{104}{90}{PBack}{Sessão 1}\larr{172}{104}{201}\lnode{201}{104}{90}{PBack}{Sessão 2}\larr{278}{104}{307}\lnode{307}{104}{90}{PBack}{Sessão 3}\larr{384}{104}{400}\lnull{400}{104}
+  % ingressos
+  \node[anchor=west, inner sep=0pt, text=Navy, font=\sffamily\fontsize{8pt}{9pt}\selectfont\bfseries] at \pto{25}{152} {Ingressos};
+  \node[anchor=west, inner sep=0pt, text=Cinza, font=\sffamily\fontsize{5.6pt}{6.4pt}\selectfont] at \pto{25}{163} {início};
+  \draw[-{Stealth[length=3.2pt]}, Navy, line width=0.7pt] \pto{62}{152} -- \pto{95}{152};
+  \lnode{95}{140}{90}{PInt}{Ingresso 1}\larr{172}{140}{201}\lnode{201}{140}{90}{PInt}{Ingresso 2}\larr{278}{140}{307}\lnode{307}{140}{90}{PInt}{Ingresso 3}\larr{384}{140}{400}\lnull{400}{140}
+  \faixa{176}{26}{Navy}{Percurso}{A lista inteira é o endereço do primeiro nó; para percorrer, anda-se de nó em nó até chegar em NULL.}
+  \faixa{208}{26}{Destaque}{Por que listas}{Não se sabe quantos filmes, sessões e ingressos haverá: a lista cresce e encolhe, sem limite fixo.}
+\end{tela}\end{frame}
+
+\begin{frame}[plain]\begin{tela}
+  \fundo{2.2}{DADOS}{O que cada TAD guarda}
+    {O nó é separado do dado: só o dado vai para o arquivo}
+  \cartao{25}{70}{128}{84}{PFront}{Filme}{código\\ título (até 50 letras)\\ duração (30 a 360 min)\\[3pt] {\color{Cinza}60 bytes no arquivo}}
+  \cartao{163}{70}{128}{84}{PBack}{Sessão}{código e código do filme\\ dia, mês, ano, hora e minuto\\ matriz de assentos 8$\times$10 \textbf{no nó}\\[3pt] {\color{Cinza}28 bytes no arquivo}}
+  \cartao{301}{70}{128}{84}{PInt}{Ingresso}{código e código da sessão\\ fileira e coluna\\ nome do cliente\\[3pt] {\color{Cinza}68 bytes no arquivo}}
+  \faixa{164}{34}{Navy}{Nó e dado}{O nó tem o dado e o ponteiro prox. Gravar um ponteiro não serviria: o endereço de memória não vale na próxima execução.}
+  \faixa{206}{26}{Destaque}{Ligações}{codFilme liga a sessão ao filme; codSessao liga o ingresso à sessão.}
+\end{tela}\end{frame}
+
+\begin{frame}[plain]\begin{tela}
+  \fundo{2.3}{RELAÇÕES}{Ingresso, sessão e filme}
+    {Cada TAD aponta para a anterior por um código, e isso gera as regras de exclusão}
+  \chev{25}{70}{140}{40}{PInt}{white}{Ingresso}{guarda o código da sessão}
+  \chev{145}{70}{140}{40}{PBack}{white}{Sessão}{guarda o código do filme}
+  \chev{265}{70}{140}{40}{PFront}{white}{Filme}{não depende de ninguém}
+  \decisao{25}{122}{200}{76}{1}{Excluir filme}{BLOQUEADO COM SESSÃO}{\fn{filmeTemSessao} percorre as sessões: se achar uma, recusa. A sessão nunca fica sem filme.}
+  \decisao{229}{122}{200}{76}{2}{Excluir sessão}{BLOQUEADO COM INGRESSO}{\fn{temIngresso} procura um assento ocupado na matriz: se achar, recusa. O ingresso nunca fica sem sessão.}
+  \faixa{206}{26}{Destaque}{Ordem inversa}{Para apagar um filme: cancelar ingressos, excluir sessões e só então o filme.}
+\end{tela}\end{frame}
+
+% =====================================================================
+\section{Arquitetura do Código}
+
+\begin{frame}[plain]\begin{tela}
+  \fundo{3.1}{MÓDULOS}{Um módulo para cada TAD}
+    {O .h diz o que o módulo oferece; o .c guarda o código}
+  \cartao{25}{70}{96}{76}{PFront}{filmes}{buscar, cadastrar, remover, listar, carregar, salvar e liberar}
+  \cartao{125}{70}{96}{76}{PBack}{sessoes}{conflito de horário, datas, excluir e os mesmos arquivos}
+  \cartao{225}{70}{96}{76}{PInt}{ingressos}{vender, cancelar, mapa de assentos e remontagem da matriz}
+  \cartao{325}{70}{104}{76}{PExt}{utils}{leitura de números e textos, validação e limpeza da tela}
+  \faixa{154}{24}{Navy}{Interface}{25 funções ficam nos .h; as outras 11 são internas e só existem no .c.}
+  \faixa{184}{28}{Destaque}{Includes}{main.c inclui ingressos.h, que inclui sessoes.h, que inclui filmes.h: a dependência do sistema.}
+  \faixa{216}{20}{PExt}{Compilar}{\fn{gcc src/*.c -I include -o cinedoom}}
+\end{tela}\end{frame}
+
+\begin{frame}[plain]\begin{tela}
+  \fundo{3.2}{EXECUÇÃO}{O que acontece desde que o programa abre}
+    {Um laço de menu entre a carga dos dados e a liberação da memória}
+  \chev{25}{70}{84}{44}{Navy}{white}{1 Abrir}{carrega as 3 listas}
+  \chev{105}{70}{84}{44}{PFront}{white}{2 Menu}{\fn{exibirMenu} e \fn{lerInt}}
+  \chev{185}{70}{84}{44}{PBack}{white}{3 Opção}{uma das 8 funções}
+  \chev{265}{70}{84}{44}{PExt}{white}{4 Salvar}{\fn{fwrite} da lista}
+  \chev{345}{70}{84}{44}{PDados}{white}{5 Sair}{libera a memória}
+  \cartao{25}{126}{128}{62}{Navy}{Abrir}{Filmes, sessões e depois ingressos: cada ingresso lido marca o seu assento na sessão.}
+  \cartao{163}{126}{128}{62}{PFront}{Laço do menu}{A opção 0 sai. As outras executam, salvam o arquivo e esperam o Enter.}
+  \cartao{301}{126}{128}{62}{PDados}{Sair}{\fn{liberarFilmes}, \fn{liberarSessoes} e \fn{liberarIngressos} devolvem cada nó com \fn{free}.}
+  \faixa{198}{34}{Destaque}{Quem chama quem}{O \fn{main} chama as funcionalidades; elas chamam busca, inserção e leitura; só depois o \fn{main} salva.}
+\end{tela}\end{frame}
+
+% =====================================================================
+\section{Algoritmos}
+
+\begin{frame}[plain]\begin{tela}
+  \fundo{4.1}{LISTAS}{Inserir e remover em uma lista}
+    {Inserir no fim e remover um nó qualquer, as duas operações de toda TAD}
+  \coltit{25}{68}{198}{PFront}{Inserir no fim · \fn{inserirFilme}}
+  \pnum{25}{86}{198}{22}{1}{Reserva o nó com \fn{malloc}}
+  \pnum{25}{112}{198}{22}{2}{Guarda o dado e faz prox = NULL}
+  \pnum{25}{138}{198}{22}{3}{Lista vazia: o nó novo vira o primeiro}
+  \pnum{25}{164}{198}{22}{4}{Senão, anda até o último nó}
+  \pnum{25}{190}{198}{22}{5}{O último passa a apontar para o novo}
+  \coltit{231}{68}{198}{PDados}{Remover · \fn{removerFilme}}
+  \pnum{231}{86}{198}{22}{1}{Percorre a lista guardando o anterior}
+  \pnum{231}{112}{198}{22}{2}{Anterior é NULL: o início passa a ser o segundo}
+  \pnum{231}{138}{198}{22}{3}{Senão, o anterior pula o nó removido}
+  \pnum{231}{164}{198}{22}{4}{\fn{free} libera a memória do nó}
+  \pnum{231}{190}{198}{22}{5}{Devolve o início da lista}
+  \faixa{216}{20}{Destaque}{Devolve o início}{C passa por cópia: se o primeiro nó muda, a função devolve o novo início e o \fn{main} atribui.}
+\end{tela}\end{frame}
+
+\begin{frame}[plain]\begin{tela}
+  \fundo{4.2}{SESSÕES}{Conflito de horário na mesma data}
+    {Cada sessão vira um intervalo em minutos; no exemplo, filmes de 120 minutos}
+  % eixo: 19h = x 60, 68pt por hora
+  \foreach \h/\x in {19/60,20/128,21/196,22/264,23/332,24/400}{
+    \draw[Borda, dashed, line width=0.5pt] \pto{\x}{80} -- \pto{\x}{196};
+    \node[inner sep=0pt, text=Cinza, font=\sffamily\fontsize{6pt}{7pt}\selectfont\bfseries] at \pto{\x}{73} {\h h};}
+  \fill[PFront] \pto{128}{88} rectangle \pto{264}{106};
+  \node[anchor=west, inner sep=0pt, text=white, font=\sffamily\fontsize{6pt}{7pt}\selectfont\bfseries] at \pto{134}{97} {Sessão 1 · 20:00 a 22:00};
+  \fill[PDados] \pto{196}{116} rectangle \pto{332}{134};
+  \node[anchor=west, inner sep=0pt, text=white, font=\sffamily\fontsize{6pt}{7pt}\selectfont\bfseries] at \pto{202}{125} {Nova às 21:00 · conflito};
+  \fill[PBack] \pto{264}{144} rectangle \pto{400}{162};
+  \node[anchor=west, inner sep=0pt, text=white, font=\sffamily\fontsize{6pt}{7pt}\selectfont\bfseries] at \pto{270}{153} {Nova às 22:00 · cabe};
+  \fill[PInt] \pto{332}{172} rectangle \pto{400}{190};
+  \draw[PInt, dashed, line width=0.8pt] \pto{400}{172} rectangle \pto{428}{190};
+  \node[anchor=west, inner sep=0pt, text=Texto, font=\sffamily\fontsize{6pt}{7pt}\selectfont\bfseries] at \pto{337}{181} {Nova às 23:00};
+  \node[anchor=east, inner sep=0pt, text=Cinza, font=\sffamily\fontsize{6pt}{7pt}\selectfont\bfseries] at \pto{326}{181} {passa da meia-noite};
+  \faixa{202}{32}{Navy}{A regra}{Mesmo dia e inicio $<$ fimOutra e inicioOutra $<$ fim, tudo em minutos. Encostar no fim da outra sessão não é conflito.}
+\end{tela}\end{frame}
+
+\begin{frame}[plain]\begin{tela}
+  \fundo{4.3}{INGRESSOS}{Venda de ingresso e mapa de assentos}
+    {A matriz da sessão diz se cada lugar está livre (0) ou ocupado (1)}
+  \foreach \c in {0,...,9}{\node[inner sep=0pt, text=Cinza, font=\sffamily\fontsize{5pt}{6pt}\selectfont] at \pto{47+\c*11}{76} {\the\numexpr\c+1\relax};}
+  \foreach \r in {0,...,7}{
+    \node[inner sep=0pt, text=Cinza, font=\sffamily\fontsize{5pt}{6pt}\selectfont] at \pto{34}{89+\r*11} {\the\numexpr\r+1\relax};
+    \foreach \c in {0,...,9}{\draw[Borda, fill=white, line width=0.5pt] \pto{42+\c*11}{83+\r*11} rectangle \pto{42+\c*11+10}{83+\r*11+10};}}
+  \foreach \r/\c in {0/0,0/1,1/5,1/6,1/7,3/8,4/2,4/3,5/6,6/9,7/1}{\fill[Navy] \pto{42+\c*11}{83+\r*11} rectangle \pto{42+\c*11+10}{83+\r*11+10};}
+  \fill[Destaque] \pto{42+3*11}{83+2*11} rectangle \pto{42+3*11+10}{83+2*11+10};
+  \draw[Navy, line width=0.9pt] \pto{42+3*11}{83+2*11} rectangle \pto{42+3*11+10}{83+2*11+10};
+  \node[anchor=west, inner sep=0pt, text=Cinza, font=\sffamily\fontsize{5.6pt}{6.6pt}\selectfont] at \pto{42}{181} {Fileira 3, coluna 4 escolhida (amarelo)};
+  \fill[Navy] \pto{42}{190} rectangle \pto{49}{197};\node[anchor=west, inner sep=0pt, text=Cinza, font=\sffamily\fontsize{5.6pt}{6.6pt}\selectfont] at \pto{53}{193.5} {ocupado};
+  \draw[Borda, line width=0.5pt] \pto{92}{190} rectangle \pto{99}{197};\node[anchor=west, inner sep=0pt, text=Cinza, font=\sffamily\fontsize{5.6pt}{6.6pt}\selectfont] at \pto{103}{193.5} {livre};
+  \pnum{175}{70}{254}{26}{1}{A sessão existe? Se não, recusa.}
+  \pnum{175}{100}{254}{26}{2}{Fileira de 1 a 8 e coluna de 1 a 10 (\fn{lerIntervalo}).}
+  \pnum{175}{130}{254}{26}{3}{Assento livre? Se a matriz vale 1, recusa.}
+  \pnum{175}{160}{254}{26}{4}{Nome do cliente não pode ser vazio.}
+  \pnum{175}{190}{254}{26}{5}{Só agora marca o assento com 1, gera o código e insere.}
+  \node[anchor=north west, inner sep=0pt, text=Cinza, text width=254pt, align=flush left] at \pto{175}{222}
+    {\fontsize{6.2pt}{7.6pt}\selectfont Cancelar o ingresso devolve o assento para 0 e tira o nó da lista.\par};
+\end{tela}\end{frame}
+
+\begin{frame}[plain]\begin{tela}
+  \fundo{4.4}{ARQUIVOS}{Persistência em disco}
+    {Cada TAD grava a sua lista em um arquivo binário, a cada alteração}
+  \tile{25}{70}{128}{62}{60 B}{filmes.bin}{por filme: a struct Filme inteira}
+  \tile{163}{70}{128}{62}{28 B}{sessoes.bin}{por sessão, sem a matriz}
+  \tile{301}{70}{128}{62}{68 B}{ingressos.bin}{por ingresso: a struct Ingresso}
+  \painel{25}{142}{190}{90}{DECISÃO}{A matriz não vai para o arquivo}{Ao abrir, cada ingresso lido marca o seu assento na sessão. O arquivo nunca se contradiz.}
+  \cartao{225}{142}{204}{42}{PFront}{\fn{fwrite} e \fn{fread}}{\fn{fwrite} grava a struct de uma vez; \fn{fread} devolve 1 enquanto lê um registro inteiro.}
+  \cartao{225}{190}{204}{42}{PBack}{Ordem de carga}{Filmes, depois sessões, depois ingressos, que precisam das sessões prontas.}
+\end{tela}\end{frame}
+
+\begin{frame}[plain]\begin{tela}
+  \fundo{4.5}{VALIDAÇÃO}{Toda entrada é conferida na hora}
+    {Valor inválido pede de novo, sem voltar ao menu}
+  \cartao{25}{70}{128}{76}{PFront}{\fn{lerInt}}{Recusa letras, 120abc e 90.5: confere se depois do número vem o Enter.}
+  \cartao{163}{70}{128}{76}{PBack}{\fn{lerIntervalo}}{Repete até o valor ficar entre o mínimo e o máximo do campo.}
+  \cartao{301}{70}{128}{76}{PInt}{\fn{textoVazio}}{Título e nome não podem ser vazios nem só de espaços.}
+  \faixa{156}{34}{Navy}{Data em ordem}{Ano, depois mês, depois dia: o limite do dia depende do mês e do ano bissexto, e o prompt mostra ``Dia (1 a 28)''.}
+  \faixa{198}{34}{Destaque}{Meia-noite}{A sessão precisa terminar até 24h: início mais duração não passa de 1440 minutos.}
+\end{tela}\end{frame}
+
+% =====================================================================
+\section{Demonstração e Conclusão}
+
+\begin{frame}[plain]\begin{tela}
+  \fundo{5.1}{DEMONSTRAÇÃO}{Roteiro da demonstração ao vivo}
+    {Do cadastro até fechar e reabrir o programa}
+  \pnum{25}{70}{198}{28}{1}{Cadastrar um filme e listar}
+  \pnum{25}{104}{198}{28}{2}{Cadastrar a sessão (ver o limite do dia)}
+  \pnum{25}{138}{198}{28}{3}{Tentar 21:00 (conflito) e 23:00 (meia-noite)}
+  \pnum{25}{172}{198}{28}{4}{Vender um ingresso e repetir o assento}
+  \pnum{231}{70}{198}{28}{5}{Tentar excluir o filme e a sessão}
+  \pnum{231}{104}{198}{28}{6}{Fechar e reabrir: os dados continuam}
+  \pnum{231}{138}{198}{28}{7}{Cancelar, excluir a sessão e o filme}
+  \pnum{231}{172}{198}{28}{8}{Sair: a memória é liberada}
+  \faixa{208}{26}{Destaque}{No código}{Para mostrar na IDE: \fn{inserirFilme}, \fn{removerFilme}, \fn{temConflito} e \fn{carregarIngressos}.}
+\end{tela}\end{frame}
+
+\begin{frame}[plain]\begin{tela}
+  \fundo{5.2}{REGRAS}{As regras de negócio}
+    {Dez regras que mantêm filmes, sessões e ingressos consistentes}
+  \pnum{25}{70}{198}{26}{1}{Código gerado pelo sistema: último + 1}
+  \pnum{25}{100}{198}{26}{2}{Título e nome: nem vazios nem só espaços}
+  \pnum{25}{130}{198}{26}{3}{Duração do filme de 30 a 360 minutos}
+  \pnum{25}{160}{198}{26}{4}{Filme com sessão não pode ser excluído}
+  \pnum{25}{190}{198}{26}{5}{Sessão exige filme existente e data válida}
+  \pnum{231}{70}{198}{26}{6}{Sessões do mesmo dia não se sobrepõem}
+  \pnum{231}{100}{198}{26}{7}{A sessão termina até a meia-noite}
+  \pnum{231}{130}{198}{26}{8}{Só vende assento que existe e está livre}
+  \pnum{231}{160}{198}{26}{9}{Cancelar o ingresso libera o assento}
+  \pnum{231}{190}{198}{26}{10}{Sessão com ingresso não pode ser excluída}
+\end{tela}\end{frame}
+
+\begin{frame}[plain]\begin{tela}
+  \fundo{5.3}{CONCLUSÃO}{O que ficou e o que falta}
+    {Um sistema pequeno, coerente e com os dados salvos em disco}
+  \painel{25}{70}{150}{100}{RESULTADO}{8 funcionalidades, 3 TADs e 36 funções}{Dados em disco, validação de toda entrada e 649 linhas de código úteis.}
+  \cartao{185}{70}{244}{46}{PFront}{Sem atualização}{Para mudar um filme ou uma sessão, é preciso excluir e cadastrar de novo.}
+  \cartao{185}{124}{244}{46}{PInt}{Datas}{Só o ano é conferido (2026 em diante); não se compara com a data de hoje.}
+  \faixa{180}{22}{Navy}{Uma sala}{8 fileiras de 10 lugares, definidas por duas constantes.}
+  \faixa{208}{26}{Destaque}{Próximos passos}{Atualizar dados, comparar com a data atual e guardar o último nó (inserção O(1)).}
+\end{tela}\end{frame}
+
+\setLayout{blank}
+\setBGColor{UFGBlue}
+\begin{frame}[plain,noframenumbering]{}
+    \fonteTela
+    \centering
+    \vspace{0.6cm}
+    {\Huge \textbf{Obrigado!}}\par\vspace{0.4cm}
+    {\Large CineDoom CLI}\par\vspace{0.2cm}
+    {\normalsize Algoritmos e Estruturas de Dados 1 | UFG / INF (2026/2)}\par\vspace{1.5cm}
+    {\large \textbf{Dúvidas e Discussão}}\par\vspace{0.5cm}
+    \includegraphics[width=0.30\textwidth]{lib/logos/INF-full-white.png}
+\end{frame}
+
+% ===== RESERVA: só para perguntas =====
+\setLayoutClean
+\reservatrue
+
+\begin{frame}[plain,noframenumbering]\begin{tela}
+  \fundo{RESERVA}{COMPLEXIDADE}{Quanto custa cada operação}
+    {Com n elementos na lista}
+  \tile{25}{70}{128}{70}{O(n)}{Lista}{Buscar, percorrer, remover, inserir no fim e achar conflito}
+  \tile{163}{70}{128}{70}{O(1)}{Assento}{Ver ou ocupar um lugar na matriz da sessão}
+  \tileD{301}{70}{128}{70}{O(n$^2$)}{Carregar}{Cada inserção anda até o fim da lista}
+  \faixa{152}{38}{Navy}{Por que não importa}{Com poucas centenas de registros a diferença não aparece; guardar o último nó tornaria a inserção O(1).}
+  \faixa{196}{38}{Destaque}{Arquivo}{O arquivo inteiro é regravado a cada alteração: simples e instantâneo para este volume.}
+\end{tela}\end{frame}
+
+\end{document}
