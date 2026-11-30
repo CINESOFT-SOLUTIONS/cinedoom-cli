@@ -2,6 +2,7 @@
 #include "utils.h"
 #include <stdio.h>
 
+// Mostra as opções do menu principal
 void exibirMenu() {
   printf("\n============= CINEDOOM =============\n");
   printf("[1] Cadastrar filme\n");
@@ -29,6 +30,8 @@ NoFilme *excluirFilme(NoFilme *filmes, NoSessao *sessoes) {
     printf("Filme nao encontrado.\n");
     return filmes;
   }
+
+  // Um filme que ainda tem sessão não pode ser excluído
   if (filmeTemSessao(sessoes, codigo)) {
     printf("Nao pode excluir: o filme tem sessao cadastrada.\n");
     return filmes;
@@ -37,6 +40,7 @@ NoFilme *excluirFilme(NoFilme *filmes, NoSessao *sessoes) {
   return removerFilme(filmes, codigo);
 }
 
+// Carrega os dados, repete o menu até o usuário escolher 0 e libera a memória
 int main() {
   // Os ingressos vêm por último porque marcam os assentos das sessões
   NoFilme *filmes = carregarFilmes();
@@ -44,11 +48,14 @@ int main() {
   NoIngresso *ingressos = carregarIngressos(sessoes);
   int opcao;
 
+  // Cada volta mostra o menu, lê a opção e executa a funcionalidade escolhida
   do {
     exibirMenu();
     opcao = lerInt();
     switch (opcao) {
     case 1:
+
+      // As funções devolvem o início da lista (que pode mudar), e depois de cada mudança os dados são salvos
       filmes = cadastrarFilme(filmes);
       salvarFilmes(filmes);
       break;
@@ -84,11 +91,14 @@ int main() {
     default:
       printf("Opcao invalida.\n");
     }
+
+    // Espera o Enter e limpa a tela antes de mostrar o menu de novo
     if (opcao != 0) {
       pausar();
     }
   } while (opcao != 0);
 
+  // Libera a memória das três listas antes de encerrar
   liberarFilmes(filmes);
   liberarSessoes(sessoes);
   liberarIngressos(ingressos);
