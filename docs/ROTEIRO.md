@@ -146,6 +146,95 @@ Por isso os tamanhos no arquivo (60, 28 e 68 bytes) são menores que os dos nós
 
 ## 4. Conceitos que podem ser perguntados
 
+### Do zero: o que é um nó e o que é a lista em C
+
+**O problema que a lista resolve.** Um vetor tem tamanho fixo: `Filme filmes[100]` reserva 100 lugares, nem mais nem menos. Não sabemos quantos filmes vão existir. A **lista encadeada** cresce um item de cada vez, pedindo memória só quando precisa.
+
+**O que é um nó.** Um nó é uma "caixinha" com duas coisas dentro:
+
+1. **O dado**, ou seja, o filme em si.
+2. **O endereço da próxima caixinha.**
+
+Em C, isso é uma `struct`:
+
+```c
+typedef struct NoFilme {
+    Filme dado;              // o filme (código, título, duração)
+    struct NoFilme *prox;    // o endereço do próximo nó
+} NoFilme;
+```
+
+O `*` em `*prox` quer dizer **ponteiro**: uma variável que guarda um *endereço de memória*, e não um valor. Aqui, `prox` guarda onde está o próximo nó. A struct tem um ponteiro para o próprio tipo, por isso aparece `struct NoFilme` dentro dela.
+
+**O que é a lista.** Uma corrente de nós, cada um apontando para o seguinte:
+
+```
+filmes ──►[ Matrix | • ]──►[ Shrek | • ]──►[ Dune | • ]──► NULL
+           nó 1             nó 2            nó 3
+```
+
+- **`filmes`** é só um ponteiro, que guarda o endereço do **primeiro nó**. Ele é a "ponta da corrente": quem tem o primeiro, alcança todos.
+- Cada nó diz onde está o próximo.
+- O **último** nó tem `prox = NULL`, que significa "não há próximo". É assim que se sabe que a lista acabou.
+- **Lista vazia** é `filmes == NULL`: não existe nem o primeiro nó.
+- Na memória, os nós ficam espalhados em lugares diferentes. Não precisam estar lado a lado: quem os liga são os ponteiros.
+
+**Como se cria um nó.**
+
+```c
+NoFilme *novo = malloc(sizeof(NoFilme));   // pede à memória espaço para UM nó
+novo->dado = f;                            // coloca o filme dentro
+novo->prox = NULL;                         // por enquanto não há próximo
+```
+
+- `malloc` reserva o espaço e devolve o endereço dele, que guardamos em `novo`.
+- `->` é "acessar um campo através de um ponteiro": `novo->dado` quer dizer "o campo `dado` do nó que `novo` aponta".
+- No fim, o nó é devolvido à memória com `free`.
+
+**Como se anda pela lista.**
+
+```c
+for (NoFilme *atual = lista; atual != NULL; atual = atual->prox) {
+    printf("%s\n", atual->dado.titulo);
+}
+```
+
+Em português: "`atual` começa no primeiro nó. Enquanto não for `NULL`, mostre o filme dele e **pule para o próximo** (`atual = atual->prox`)". Quando `atual` vira `NULL`, a lista acabou.
+
+**Como se insere no fim** (é o que a `inserirFilme` faz):
+
+1. Cria o nó novo (`prox = NULL`).
+2. Se a lista está vazia, o nó novo **é** o primeiro.
+3. Senão, anda até o último nó (o que tem `prox == NULL`).
+4. Faz esse último apontar para o novo: `atual->prox = novo`.
+
+```
+antes:  [Matrix]──►[Shrek]──► NULL
+depois: [Matrix]──►[Shrek]──►[Dune]──► NULL
+```
+
+**Como se remove.** Para tirar o Shrek, o Matrix passa a apontar direto para o Dune, "pulando" o nó do meio. Por isso o código guarda o `anterior` enquanto procura. Depois, `free(atual)` devolve a memória do nó removido.
+
+```
+antes:  [Matrix]──►[Shrek]──►[Dune]──► NULL
+depois: [Matrix]──────────►[Dune]──► NULL
+```
+
+**Resumo dos termos:**
+
+| Termo | O que é |
+|---|---|
+| **Nó** | Uma caixinha com o dado e o endereço do próximo |
+| **Ponteiro** (`*`) | Uma variável que guarda um endereço de memória |
+| **`prox`** | O ponteiro que liga um nó ao seguinte |
+| **Lista** | Uma corrente de nós; basta ter o endereço do primeiro |
+| **`NULL`** | "Não aponta para nada": marca o fim da lista (ou lista vazia) |
+| **`malloc` / `free`** | Pedir e devolver memória, um nó por vez |
+
+**Fale:** "A lista é uma corrente de nós. Cada nó guarda um filme e o endereço do próximo, e o último aponta para `NULL`. Para percorrer, partimos do primeiro e seguimos o `prox` até chegar em `NULL`."
+
+### Resumo para a defesa
+
 **Lista simplesmente encadeada.** Cada nó guarda um dado e o endereço do próximo. O último aponta para `NULL`. A lista inteira é representada só pelo endereço do primeiro nó (o "início"). Lista vazia = início `NULL`.
 
 **Por que as funções devolvem o início da lista.** Se a função inserir ou remover o primeiro nó, o início muda. Como o C passa o argumento por cópia, a função não altera a variável do `main`. Então ela devolve o novo início, e quem chama atribui: `filmes = cadastrarFilme(filmes);`.
