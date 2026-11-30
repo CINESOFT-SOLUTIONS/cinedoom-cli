@@ -6,10 +6,10 @@
 void exibirMenu() {
   printf("\n============= CINEDOOM =============\n");
   printf("[1] Cadastrar filme\n");
-  printf("[2] Listar filmes\n");
+  printf("[2] Exibir filmes\n");
   printf("[3] Excluir filme\n");
   printf("[4] Cadastrar sessao\n");
-  printf("[5] Listar sessoes\n");
+  printf("[5] Exibir sessoes\n");
   printf("[6] Excluir sessao\n");
   printf("[7] Vender ingresso\n");
   printf("[8] Cancelar ingresso\n");
