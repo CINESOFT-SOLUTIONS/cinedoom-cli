@@ -1,19 +1,30 @@
 #ifndef SESSOES_H
 #define SESSOES_H
 
-#include "tipos.h"
+#include "filmes.h"
 
-NoSessao *carregarSessoes(NoFilme *filmes);
-void      salvarSessoes(NoSessao *lista);
-void      liberarSessoes(NoSessao *lista);
+#define FILEIRAS 8
+#define COLUNAS 10
 
-void cadastrarSessao(NoSessao **lista, NoFilme *filmes);
+typedef struct {
+    int codigo, codFilme;
+    int dia, mes, ano, hora, minuto;
+} Sessao;
+
+// A matriz fica no nó, por isso ela não vai para o arquivo
+typedef struct NoSessao {
+    Sessao dado;
+    int assentos[FILEIRAS][COLUNAS]; // 0 = livre, 1 = ocupado
+    struct NoSessao *prox;
+} NoSessao;
+
+NoSessao *buscarSessao(NoSessao *lista, int codigo);
+NoSessao *cadastrarSessao(NoSessao *lista, NoFilme *filmes);
+NoSessao *excluirSessao(NoSessao *lista, NoFilme *filmes);
 void listarSessoes(NoSessao *lista, NoFilme *filmes);
-void atualizarSessao(NoSessao *lista, NoFilme *filmes);
-void excluirSessao(NoSessao **lista);
-
-NoSessao *buscarSessaoPorCodigo(NoSessao *lista, int codigo);
-int       filmeTemSessao(int cod_filme);
-int       sessaoTemIngresso(int cod_sessao);
+int filmeTemSessao(NoSessao *lista, int codFilme);
+NoSessao *carregarSessoes();
+void salvarSessoes(NoSessao *lista);
+void liberarSessoes(NoSessao *lista);
 
 #endif

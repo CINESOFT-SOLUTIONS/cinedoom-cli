@@ -1,440 +1,220 @@
+#include "sessoes.h"
+#include "utils.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
-#include <time.h>
-#include "../include/tipos.h"
-#include "../include/sessoes.h"
-#include "../include/filmes.h"
-#include "../include/utils.h"
 
-#define ARQUIVO_SESSOES "dados/sessoes.bin"
-
-int proximoCodigoSessao = 1;
-
-// Persistencia
-
-typedef struct {
-    int codigo;
-    int cod_filme;
-    int id_sala;
-    int dia, mes, ano;
-    int hora, minuto;
-} SessaoReg;
-
-NoSessao *carregarSessoes(NoFilme *filmes) {
-    FILE *f = fopen(ARQUIVO_SESSOES, "rb");
-    if (!f) return NULL;
-
-    NoSessao *lista = NULL;
-    SessaoReg reg;
-    int maior = 0;
-
-    while (fread(&reg, sizeof(SessaoReg), 1, f) == 1) {
-        NoSessao *novo = (NoSessao *)malloc(sizeof(NoSessao));
-        novo->dado.codigo    = reg.codigo;
-        novo->dado.cod_filme = reg.cod_filme;
-        novo->dado.id_sala   = reg.id_sala;
-        novo->dado.dia       = reg.dia;
-        novo->dado.mes       = reg.mes;
-        novo->dado.ano       = reg.ano;
-        novo->dado.hora      = reg.hora;
-        novo->dado.minuto    = reg.minuto;
-        memset(novo->dado.assentos, 0, sizeof(novo->dado.assentos));
-        novo->ant  = NULL;
-        novo->prox = NULL;
-
-        /* insere ordenado por data/hora */
-        if (!lista) {
-            lista = novo;
-        } else {
-            NoSessao *atual = lista;
-            NoSessao *anterior = NULL;
-            while (atual) {
-                if (reg.ano < atual->dado.ano ||
-                   (reg.ano == atual->dado.ano && reg.mes < atual->dado.mes) ||
-                   (reg.ano == atual->dado.ano && reg.mes == atual->dado.mes && reg.dia < atual->dado.dia) ||
-                   (reg.ano == atual->dado.ano && reg.mes == atual->dado.mes && reg.dia == atual->dado.dia &&
-                    (reg.hora * 60 + reg.minuto) < (atual->dado.hora * 60 + atual->dado.minuto))) {
-                    break;
-                }
-                anterior = atual;
-                atual = atual->prox;
-            }
-            novo->prox = atual;
-            novo->ant  = anterior;
-            if (anterior) anterior->prox = novo;
-            else lista = novo;
-            if (atual) atual->ant = novo;
-        }
-
-        if (reg.codigo > maior) maior = reg.codigo;
+// Insere no fim da lista com todos os assentos livres
+NoSessao *inserirSessao(NoSessao *lista, Sessao s) {
+  NoSessao *novo = malloc(sizeof(NoSessao));
+  novo->dado = s;
+  novo->prox = NULL;
+  // Começa com todos os assentos livres
+  for (int i = 0; i < FILEIRAS; i++) {
+    for (int j = 0; j < COLUNAS; j++) {
+      novo->assentos[i][j] = 0;
     }
+  }
+  if (lista == NULL) {
+    return novo;
+  }
+  NoSessao *atual = lista;
+  while (atual->prox != NULL) {
+    atual = atual->prox;
+  }
+  atual->prox = novo;
+  return lista;
+}
 
-    fclose(f);
-    proximoCodigoSessao = maior + 1;
+NoSessao *buscarSessao(NoSessao *lista, int codigo) {
+  for (NoSessao *atual = lista; atual != NULL; atual = atual->prox) {
+    if (atual->dado.codigo == codigo) {
+      return atual;
+    }
+  }
+  return NULL;
+}
 
-    /* remonta matrizes de assentos a partir dos ingressos — feito em ingressos.c */
+int filmeTemSessao(NoSessao *lista, int codFilme) {
+  for (NoSessao *atual = lista; atual != NULL; atual = atual->prox) {
+    if (atual->dado.codFilme == codFilme) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+// Verifica se a sessão nova bate com outra do mesmo dia
+int temConflito(NoSessao *lista, NoFilme *filmes, Sessao s, int duracao) {
+  int inicio = s.hora * 60 + s.minuto;
+  int fim = inicio + duracao;
+
+  for (NoSessao *atual = lista; atual != NULL; atual = atual->prox) {
+    Sessao outra = atual->dado;
+    NoFilme *filme = buscarFilme(filmes, outra.codFilme);
+    if (filme != NULL && outra.dia == s.dia && outra.mes == s.mes &&
+        outra.ano == s.ano) {
+      int inicioOutra = outra.hora * 60 + outra.minuto;
+      int fimOutra = inicioOutra + filme->dado.duracao;
+      if (inicio < fimOutra && inicioOutra < fim) {
+        return 1;
+      }
+    }
+  }
+  return 0;
+}
+
+// Devolve quantos dias o mês tem (fevereiro depende do ano bissexto)
+int diasDoMes(int mes, int ano) {
+  int dias[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+  if (ano % 4 == 0 && (ano % 100 != 0 || ano % 400 == 0)) {
+    dias[1] = 29;
+  }
+  return dias[mes - 1];
+}
+
+NoSessao *cadastrarSessao(NoSessao *lista, NoFilme *filmes) {
+  Sessao s = {0};
+
+  printf("\n========= Cadastrar Sessao =========\n");
+  if (filmes == NULL) {
+    printf("Nenhum filme cadastrado. Cadastre um filme antes.\n");
     return lista;
-}
+  }
+  listarFilmes(filmes);
+  printf("\nCodigo do filme: ");
+  s.codFilme = lerInt();
+  NoFilme *filme = buscarFilme(filmes, s.codFilme);
+  if (filme == NULL) {
+    printf("Filme nao encontrado.\n");
+    return lista;
+  }
 
-void salvarSessoes(NoSessao *lista) {
-    FILE *f = fopen(ARQUIVO_SESSOES, "wb");
-    if (!f) {
-        printf("Erro ao salvar sessoes.\n");
-        return;
-    }
+  // O dia vem por último porque o limite dele depende do mês e do ano
+  printf("Ano (de 2026 em diante): ");
+  s.ano = lerIntervalo(2026, 2100);
+  printf("Mes (1 a 12): ");
+  s.mes = lerIntervalo(1, 12);
+  int ultimoDia = diasDoMes(s.mes, s.ano);
+  printf("Dia (1 a %d): ", ultimoDia);
+  s.dia = lerIntervalo(1, ultimoDia);
 
-    NoSessao *atual = lista;
-    while (atual) {
-        SessaoReg reg;
-        reg.codigo    = atual->dado.codigo;
-        reg.cod_filme = atual->dado.cod_filme;
-        reg.id_sala   = atual->dado.id_sala;
-        reg.dia       = atual->dado.dia;
-        reg.mes       = atual->dado.mes;
-        reg.ano       = atual->dado.ano;
-        reg.hora      = atual->dado.hora;
-        reg.minuto    = atual->dado.minuto;
-        fwrite(&reg, sizeof(SessaoReg), 1, f);
-        atual = atual->prox;
-    }
+  printf("Hora de inicio (0 a 23): ");
+  s.hora = lerIntervalo(0, 23);
+  printf("Minuto (0 a 59): ");
+  s.minuto = lerIntervalo(0, 59);
+  if (s.hora * 60 + s.minuto + filme->dado.duracao > 24 * 60) {
+    printf("Horario invalido: a sessao deve terminar ate meia-noite.\n");
+    return lista;
+  }
+  if (temConflito(lista, filmes, s, filme->dado.duracao)) {
+    printf("Ja existe uma sessao nesse horario.\n");
+    return lista;
+  }
 
-    fclose(f);
-}
+  // A lista fica em ordem de código, então o novo é o último + 1
+  s.codigo = 1;
+  for (NoSessao *atual = lista; atual != NULL; atual = atual->prox) {
+    s.codigo = atual->dado.codigo + 1;
+  }
 
-void liberarSessoes(NoSessao *lista) {
-    while (lista) {
-        NoSessao *tmp = lista;
-        lista = lista->prox;
-        free(tmp);
-    }
-}
-
-// Busca
-
-NoSessao *buscarSessaoPorCodigo(NoSessao *lista, int codigo) {
-    NoSessao *atual = lista;
-    while (atual) {
-        if (atual->dado.codigo == codigo) return atual;
-        atual = atual->prox;
-    }
-    return NULL;
-}
-
-int filmeTemSessao(int cod_filme) {
-    NoSessao *atual = listaSessoes;
-    while (atual) {
-        if (atual->dado.cod_filme == cod_filme) return 1;
-        atual = atual->prox;
-    }
-    return 0;
-}
-
-// Funcoes Auxiliares
-
-int hojeEmMinutos(int *diaH, int *mesH, int *anoH) {
-    time_t t = time(NULL);
-    struct tm *tm = localtime(&t);
-    *diaH = tm->tm_mday;
-    *mesH = tm->tm_mon + 1;
-    *anoH = tm->tm_year + 1900;
-    return tm->tm_hour * 60 + tm->tm_min;
-}
-
-int sessaoNoPassado(Sessao s) {
-    int diaH, mesH, anoH, agoraMin;
-    agoraMin = hojeEmMinutos(&diaH, &mesH, &anoH);
-
-    if (s.ano < anoH) return 1;
-    if (s.ano == anoH && s.mes < mesH) return 1;
-    if (s.ano == anoH && s.mes == mesH && s.dia < diaH) return 1;
-    if (s.ano == anoH && s.mes == mesH && s.dia == diaH &&
-        (s.hora * 60 + s.minuto) <= agoraMin) return 1;
-    return 0;
-}
-
-int haConflito(NoSessao *lista, int id_sala, int dia, int mes, int ano,
-                      int hora, int minuto, int duracao, int ignorarCodigo) {
-    int inicioNovo = hora * 60 + minuto;
-    int fimNovo    = inicioNovo + duracao;
-
-    NoSessao *atual = lista;
-    while (atual) {
-        if (atual->dado.codigo == ignorarCodigo) {
-            atual = atual->prox;
-            continue;
-        }
-        if (atual->dado.id_sala == id_sala &&
-            atual->dado.dia == dia &&
-            atual->dado.mes == mes &&
-            atual->dado.ano == ano) {
-
-            NoFilme *nf = buscarFilmePorCodigo(listaFilmes, atual->dado.cod_filme);
-            int durExist = nf ? nf->dado.duracao : 120;
-
-            int inicioExist = atual->dado.hora * 60 + atual->dado.minuto;
-            int fimExist    = inicioExist + durExist;
-
-            if (inicioNovo < fimExist && inicioExist < fimNovo) return 1;
-        }
-        atual = atual->prox;
-    }
-    return 0;
-}
-
-void exibirSessao(Sessao s, NoFilme *filmes) {
-    NoFilme *nf = buscarFilmePorCodigo(filmes, s.cod_filme);
-    char *titulo = nf ? nf->dado.titulo : "Filme desconhecido";
-    int fim = s.hora * 60 + s.minuto + (nf ? nf->dado.duracao : 0);
-
-    printf("\n  Codigo:  %d\n", s.codigo);
-    printf("  Filme:   %s\n",   titulo);
-    printf("  Sala:    %s\n",   SALAS[s.id_sala - 1].nome);
-    printf("  Data:    %02d/%02d/%04d\n", s.dia, s.mes, s.ano);
-    printf("  Inicio:  %02d:%02d\n", s.hora, s.minuto);
-    printf("  Termino: %02d:%02d\n", fim / 60, fim % 60);
-}
-
-int lerSala() {
-    printf("  Sala:\n");
-    for (int i = 0; i < NUM_SALAS; i++)
-        printf("  [%d] %s (%d assentos)\n", i + 1, SALAS[i].nome, SALAS[i].fileiras * SALAS[i].colunas);
-    printf("  Opcao: ");
-    int op = lerInt();
-    if (op < 1 || op > NUM_SALAS) return -1;
-    return op;
-}
-
-// CRUD
-
-void cadastrarSessao(NoSessao **lista, NoFilme *filmes) {
-    limparTela();
-    printf("=== Cadastrar Sessao ===\n\n");
-
-    printf("  Codigo do filme: ");
-    int cod_filme = lerInt();
-    NoFilme *nf = buscarFilmePorCodigo(filmes, cod_filme);
-    if (!nf) {
-        printf("Filme nao encontrado.\n");
-        pausar();
-        return;
-    }
-
-    int id_sala = lerSala();
-    if (id_sala < 0) {
-        printf("Sala invalida.\n");
-        pausar();
-        return;
-    }
-
-    printf("  Data (dd mm aaaa): ");
-    int dia = lerInt(), mes = lerInt(), ano = lerInt();
-
-    printf("  Horario de inicio (hh mm): ");
-    int hora = lerInt(), minuto = lerInt();
-
-    /* RN12: horario entre 06:00 e 01:00 */
-    int inicioMin = hora * 60 + minuto;
-    if (inicioMin < 360 && inicioMin > 60) {
-        printf("Horario fora do intervalo permitido (06:00 ate 01:00).\n");
-        pausar();
-        return;
-    }
-
-    /* RN06: nao cadastrar no passado */
-    Sessao tmp = {0, cod_filme, id_sala, dia, mes, ano, hora, minuto};
-    if (sessaoNoPassado(tmp)) {
-        printf("Nao e possivel cadastrar sessao no passado.\n");
-        pausar();
-        return;
-    }
-
-    /* RN02: conflito de horario */
-    if (haConflito(*lista, id_sala, dia, mes, ano, hora, minuto, nf->dado.duracao, -1)) {
-        printf("Conflito de horario nesta sala.\n");
-        pausar();
-        return;
-    }
-
-    NoSessao *novo = (NoSessao *)malloc(sizeof(NoSessao));
-    novo->dado.codigo    = proximoCodigoSessao;
-    novo->dado.cod_filme = cod_filme;
-    novo->dado.id_sala   = id_sala;
-    novo->dado.dia       = dia;
-    novo->dado.mes       = mes;
-    novo->dado.ano       = ano;
-    novo->dado.hora      = hora;
-    novo->dado.minuto    = minuto;
-    memset(novo->dado.assentos, 0, sizeof(novo->dado.assentos));
-    novo->ant  = NULL;
-    novo->prox = NULL;
-
-    /* insere ordenado por data/hora */
-    if (!*lista) {
-        *lista = novo;
-    } else {
-        NoSessao *atual = *lista;
-        NoSessao *anterior = NULL;
-        while (atual) {
-            int minAtual = atual->dado.hora * 60 + atual->dado.minuto;
-            if (ano < atual->dado.ano ||
-               (ano == atual->dado.ano && mes < atual->dado.mes) ||
-               (ano == atual->dado.ano && mes == atual->dado.mes && dia < atual->dado.dia) ||
-               (ano == atual->dado.ano && mes == atual->dado.mes && dia == atual->dado.dia && inicioMin < minAtual))
-                break;
-            anterior = atual;
-            atual = atual->prox;
-        }
-        novo->prox = atual;
-        novo->ant  = anterior;
-        if (anterior) anterior->prox = novo;
-        else *lista = novo;
-        if (atual) atual->ant = novo;
-    }
-
-    proximoCodigoSessao++;
-    printf("\nSessao cadastrada com sucesso!\n");
-    pausar();
+  printf("Sessao cadastrada com codigo %d!\n", s.codigo);
+  return inserirSessao(lista, s);
 }
 
 void listarSessoes(NoSessao *lista, NoFilme *filmes) {
-    limparTela();
-    printf("=== Sessoes ===\n\n");
-
-    if (!lista) {
-        printf("Nenhuma sessao cadastrada.\n");
-        pausar();
-        return;
+  printf("\n============= Sessoes ==============\n");
+  if (lista == NULL) {
+    printf("Nenhuma sessao cadastrada.\n");
+    return;
+  }
+  for (NoSessao *atual = lista; atual != NULL; atual = atual->prox) {
+    Sessao s = atual->dado;
+    NoFilme *filme = buscarFilme(filmes, s.codFilme);
+    printf("[%d] %02d/%02d/%d %02d:%02d - ", s.codigo, s.dia, s.mes, s.ano,
+           s.hora, s.minuto);
+    if (filme != NULL) {
+      printf("%s", filme->dado.titulo);
     }
-
-    NoSessao *atual = lista;
-    int i = 1;
-    while (atual) {
-        NoFilme *nf = buscarFilmePorCodigo(filmes, atual->dado.cod_filme);
-        char *titulo = nf ? nf->dado.titulo : "?";
-        printf("  [%d] %02d/%02d/%04d %02d:%02d — %s (%s)\n",
-            i, atual->dado.dia, atual->dado.mes, atual->dado.ano,
-            atual->dado.hora, atual->dado.minuto,
-            titulo, SALAS[atual->dado.id_sala - 1].nome);
-        atual = atual->prox;
-        i++;
-    }
-
-    printf("\n  [0] Voltar\n  Opcao: ");
-    int op = lerInt();
-    if (op == 0) return;
-
-    atual = lista;
-    for (int j = 1; j < op && atual; j++)
-        atual = atual->prox;
-
-    if (!atual) {
-        printf("Opcao invalida.\n");
-        pausar();
-        return;
-    }
-
-    limparTela();
-    printf("=== Detalhes da Sessao ===\n");
-    exibirSessao(atual->dado, filmes);
-
-    printf("\n  [1] Atualizar\n  [2] Excluir\n  [0] Voltar\n  Opcao: ");
-    int acao = lerInt();
-    if (acao == 1) atualizarSessao(lista, filmes);
+    printf("\n");
+  }
 }
 
-void atualizarSessao(NoSessao *lista, NoFilme *filmes) {
-    limparTela();
-    printf("=== Atualizar Sessao ===\n\n");
-    printf("  Codigo da sessao: ");
-    int codigo = lerInt();
-
-    NoSessao *no = buscarSessaoPorCodigo(lista, codigo);
-    if (!no) {
-        printf("Sessao nao encontrada.\n");
-        pausar();
-        return;
+// Se algum assento está ocupado, a sessão tem ingresso vendido
+int temIngresso(NoSessao *sessao) {
+  for (int i = 0; i < FILEIRAS; i++) {
+    for (int j = 0; j < COLUNAS; j++) {
+      if (sessao->assentos[i][j] == 1) {
+        return 1;
+      }
     }
-
-    /* RN10: nao altera sala/data/hora se tiver ingressos */
-    int temIngresso = sessaoTemIngresso(codigo);
-    if (temIngresso)
-        printf("  (!) Esta sessao possui ingressos — sala, data e horario nao podem ser alterados.\n\n");
-
-    printf("  Novo codigo do filme [%d]: ", no->dado.cod_filme);
-    int cod_filme = lerInt();
-    NoFilme *nf = buscarFilmePorCodigo(filmes, cod_filme);
-    if (!nf) {
-        printf("Filme nao encontrado.\n");
-        pausar();
-        return;
-    }
-    no->dado.cod_filme = cod_filme;
-
-    if (!temIngresso) {
-        int id_sala = lerSala();
-        if (id_sala > 0) no->dado.id_sala = id_sala;
-
-        printf("  Nova data (dd mm aaaa) [%02d %02d %04d]: ",
-            no->dado.dia, no->dado.mes, no->dado.ano);
-        int dia = lerInt(), mes = lerInt(), ano = lerInt();
-
-        printf("  Novo horario (hh mm) [%02d %02d]: ", no->dado.hora, no->dado.minuto);
-        int hora = lerInt(), minuto = lerInt();
-
-        Sessao tmp = {0, cod_filme, no->dado.id_sala, dia, mes, ano, hora, minuto};
-        if (sessaoNoPassado(tmp)) {
-            printf("Nao e possivel definir sessao no passado.\n");
-            pausar();
-            return;
-        }
-
-        if (haConflito(lista, no->dado.id_sala, dia, mes, ano, hora, minuto, nf->dado.duracao, codigo)) {
-            printf("Conflito de horario nesta sala.\n");
-            pausar();
-            return;
-        }
-
-        no->dado.dia    = dia;
-        no->dado.mes    = mes;
-        no->dado.ano    = ano;
-        no->dado.hora   = hora;
-        no->dado.minuto = minuto;
-    }
-
-    printf("\nSessao atualizada com sucesso!\n");
-    pausar();
+  }
+  return 0;
 }
 
-void excluirSessao(NoSessao **lista) {
-    limparTela();
-    printf("=== Excluir Sessao ===\n\n");
-    printf("  Codigo da sessao: ");
-    int codigo = lerInt();
+NoSessao *excluirSessao(NoSessao *lista, NoFilme *filmes) {
+  printf("\n========== Excluir Sessao ==========\n");
+  if (lista == NULL) {
+    printf("Nenhuma sessao cadastrada.\n");
+    return lista;
+  }
+  listarSessoes(lista, filmes);
+  printf("\nCodigo da sessao: ");
+  int codigo = lerInt();
 
-    /* RN04 */
-    if (sessaoTemIngresso(codigo)) {
-        printf("Nao e possivel excluir: sessao possui ingressos vendidos.\n");
-        pausar();
-        return;
-    }
+  NoSessao *anterior = NULL, *atual = lista;
+  while (atual != NULL && atual->dado.codigo != codigo) {
+    anterior = atual;
+    atual = atual->prox;
+  }
+  if (atual == NULL) {
+    printf("Sessao nao encontrada.\n");
+    return lista;
+  }
+  if (temIngresso(atual)) {
+    printf("Nao pode excluir: a sessao tem ingresso vendido.\n");
+    return lista;
+  }
 
-    NoSessao *atual = *lista;
-    while (atual && atual->dado.codigo != codigo)
-        atual = atual->prox;
-
-    if (!atual) {
-        printf("Sessao nao encontrada.\n");
-        pausar();
-        return;
-    }
-
-    if (atual->ant) atual->ant->prox = atual->prox;
-    else *lista = atual->prox;
-    if (atual->prox) atual->prox->ant = atual->ant;
-
-    free(atual);
-    printf("Sessao excluida com sucesso!\n");
-    pausar();
+  if (anterior == NULL) {
+    lista = atual->prox;
+  } else {
+    anterior->prox = atual->prox;
+  }
+  free(atual);
+  printf("Sessao excluida!\n");
+  return lista;
 }
 
+NoSessao *carregarSessoes() {
+  NoSessao *lista = NULL;
+  Sessao s;
+  FILE *arq = fopen("dados/sessoes.bin", "rb");
+  if (arq == NULL) {
+    return NULL;
+  }
+  while (fread(&s, sizeof(Sessao), 1, arq) == 1) {
+    lista = inserirSessao(lista, s);
+  }
+  fclose(arq);
+  return lista;
+}
+
+void salvarSessoes(NoSessao *lista) {
+  FILE *arq = fopen("dados/sessoes.bin", "wb");
+  if (arq == NULL) {
+    printf("Erro ao salvar sessoes.\n");
+    return;
+  }
+  for (NoSessao *atual = lista; atual != NULL; atual = atual->prox) {
+    fwrite(&atual->dado, sizeof(Sessao), 1, arq);
+  }
+  fclose(arq);
+}
+
+void liberarSessoes(NoSessao *lista) {
+  while (lista != NULL) {
+    NoSessao *aux = lista;
+    lista = lista->prox;
+    free(aux);
+  }
+}

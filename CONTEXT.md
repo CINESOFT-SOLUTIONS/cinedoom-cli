@@ -2,60 +2,39 @@
 
 ## Visão Geral
 
-CineDoom é um sistema de gerenciamento de cinema desenvolvido em C para a disciplina de Algoritmos e Estruturas de Dados 1. O projeto implementa um CRUD completo com persistência em disco para gerenciar filmes, sessões, salas e ingressos.
+Sistema de cinema em C para a disciplina de AED 1: 3 TADs, 8 funcionalidades e persistência em disco. O cinema tem uma única sala. A meta é ficar em até 650 linhas úteis (sem comentários e linhas em branco), com código simples, de alunos do 2º período.
 
-## Arquitetura
-
-### Estrutura de Pastas
-
-```
-cinedoom-cli/
-├── include/          # Headers (.h) com declarações
-├── src/              # Implementação (.c)
-├── dados/            # Arquivos binários de persistência
-├── docs/             # Documentação (SPEC.md, PROGRESSO.md)
-└── README.md         # Instruções gerais
-```
-
-### Módulos
+## Módulos
 
 | Módulo | Responsabilidade |
 |--------|------------------|
-| `tipos.h` | Enums, structs e constantes globais |
-| `filmes.c` | CRUD de filmes com lista simplesmente encadeada |
-| `sessoes.c` | CRUD de sessões com lista duplamente encadeada e detecção de conflito |
-| `ingressos.c` | Venda/cancelamento de ingressos com mapa de assentos |
-| `utils.c` | Funções auxiliares de I/O e validação |
-| `main.c` | Menu principal e integração dos módulos |
+| `filmes` | TAD Filme: cadastrar, listar, remover e persistir |
+| `sessoes` | TAD Sessão: cadastrar (com conflito de horário), listar, excluir e persistir |
+| `ingressos` | TAD Ingresso: vender, cancelar, mapa de assentos e persistir |
+| `utils` | Leitura de números e textos |
+| `main.c` | Menu e exclusão de filme (que usa filmes e sessões) |
 
-## Estruturas de Dados
+Cada módulo tem um `.h` em `include/` (struct, nó e funções) e um `.c` em `src/`.
 
-- **Filmes**: Lista simplesmente encadeada ordenada por código
-- **Sessões**: Lista duplamente encadeada ordenada por data/hora (conflito de horário em O(n))
-- **Ingressos**: Lista simplesmente encadeada (inserção no fim)
-- **Assentos**: Matriz estática 10×12 dentro de cada sessão
-- **Salas**: Vetor constante de 4 salas fixas
+## Decisões de Design
 
-## Regras de Negócio
-
-Total de **14 regras** implementadas:
-
-- RN01–RN05: Validações básicas (códigos únicos, referências, ocupação)
-- RN06–RN08: Validações temporais (data/hora passada, sessão encerrada, sala lotada)
-- RN09–RN10: Restrições de alteração (duração com sessões, sala/data/hora com ingressos)
-- RN11–RN14: Dados e persistência (duração 30–360min, horário 06:00–01:00, auto-incremento contínuo)
+- As três entidades usam lista simplesmente encadeada com inserção no fim.
+- Funções que mudam a lista recebem o início e devolvem o novo início. Evita ponteiro duplo e variável global.
+- A matriz de assentos fica no nó da sessão, fora da struct `Sessao`, e por isso não é gravada em disco.
+- O menu é plano: uma opção por funcionalidade.
+- Os dados são salvos após cada operação que altera as listas.
 
 ## Persistência
 
-Os dados são salvos em 3 arquivos `.bin` na pasta `dados/`:
+`dados/filmes.bin`, `dados/sessoes.bin` e `dados/ingressos.bin`. As sessões precisam ser carregadas antes dos ingressos, que remontam a matriz de assentos.
 
-- `filmes.bin`: Registros de filmes sem ponteiros
-- `sessoes.bin`: Registros de sessões sem a matriz de assentos
-- `ingressos.bin`: Registros de ingressos
+Os `.bin` da versão antiga (12 funcionalidades) não são compatíveis.
 
-A matriz de assentos é **reconstruída em memória** a partir dos ingressos no carregamento.
+## Limitações
 
-**Ordem de carregamento obrigatória:** filmes → sessões → ingressos
+- Não há atualização de filme ou sessão. Para excluir um filme com sessões, é preciso cancelar os ingressos e excluir as sessões antes.
+- O ano mínimo da sessão é 2026, mas não há comparação com a data de hoje.
+- Toda sessão termina até a meia-noite.
 
 ## Como Compilar
 
@@ -64,33 +43,4 @@ gcc src/main.c src/filmes.c src/sessoes.c src/ingressos.c src/utils.c -I include
 ./cinedoom
 ```
 
-## Fluxo de Entrada
-
-Menus hierárquicos:
-1. Menu Principal → [1] Filmes, [2] Sessões, [3] Salas, [4] Ingressos, [0] Sair
-2. Cada módulo → [1] Criar, [2] Listar/Consultar, [0] Voltar
-3. Listagem → Selecionar item → Ver detalhes → [1] Atualizar, [2] Deletar, [0] Voltar
-
-## Decisões de Design
-
-- **Listas encadeadas sobre arrays**: Flexibilidade de tamanho sem pré-alocação
-- **Lista duplamente encadeada para sessões**: Facilita busca de conflitos em ambas as direções
-- **Matriz de assentos estática (10×12)**: Evita alocação dinâmica, dimensiona todas as salas
-- **Separação `include/src`**: Padrão profissional, mas simples
-- **Sem `const` ou `static`**: Simplicidade didática
-- **Comentários `//` em português**: Legibilidade para estudantes
-
-## Padrões de Validação
-
-Todas as entradas seguem o mesmo padrão:
-1. Lê valor com `lerInt()` ou `lerString()` (já valida tipo)
-2. Aplica regra de negócio específica
-3. Exibe mensagem de erro ou sucesso
-4. Retorna para o menu sem descartar a entrada
-
-## Próximos Passos (Opcional)
-
-- Adicionar busca por nome/filtro
-- Relatório de ocupação por sala
-- Backup automático de dados
-- Validação de email ou CPF do cliente
+Campos, regras e formato dos arquivos estão em `docs/SPEC.md`.

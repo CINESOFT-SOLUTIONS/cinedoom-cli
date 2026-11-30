@@ -1,18 +1,24 @@
 #ifndef FILMES_H
 #define FILMES_H
 
-#include "tipos.h"
+typedef struct {
+    int codigo;
+    char titulo[51];
+    int duracao; // Em minutos
+} Filme;
 
-NoFilme *carregarFilmes();
-void     salvarFilmes(NoFilme *lista);
-void     liberarFilmes(NoFilme *lista);
+// Nó da lista simplesmente encadeada
+typedef struct NoFilme {
+    Filme dado;
+    struct NoFilme *prox;
+} NoFilme;
 
-void cadastrarFilme(NoFilme **lista);
+NoFilme *buscarFilme(NoFilme *lista, int codigo);
+NoFilme *cadastrarFilme(NoFilme *lista);
+NoFilme *removerFilme(NoFilme *lista, int codigo);
 void listarFilmes(NoFilme *lista);
-void atualizarFilme(NoFilme *lista);
-void excluirFilme(NoFilme **lista);
-
-NoFilme *buscarFilmePorCodigo(NoFilme *lista, int codigo);
-int      filmeTemSessao(int cod_filme);
+NoFilme *carregarFilmes();
+void salvarFilmes(NoFilme *lista);
+void liberarFilmes(NoFilme *lista);
 
 #endif

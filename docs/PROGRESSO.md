@@ -26,3 +26,12 @@ Criamos `ingressos.h` e `ingressos.c` com venda, cancelamento e listagem de ingr
 
 Integramos tudo no `main.c`. As três listas principais são variáveis globais declaradas em `main.c` e acessadas pelos outros módulos via `extern`. O programa carrega os dados do disco ao iniciar e libera a memória ao sair. O banner ASCII original foi mantido.
 
+## 29/11
+
+Simplificamos o projeto de 12 para 7 funcionalidades, com meta de até 650 linhas úteis. Saíram as atualizações, a exclusão de sessão, a listagem de ingressos, as salas (agora é uma só) e os campos de gênero, classificação, descrição, tipo e valor do ingresso. As regras que dependiam da data atual também saíram.
+
+A lista de sessões passou a ser simplesmente encadeada, porque para verificar conflito basta percorrer a lista uma vez. Cada TAD agora tem sua struct no próprio `.h`, sem `tipos.h` e sem variáveis globais. O menu ficou plano.
+
+Os arquivos `.bin` mudaram de formato e não são compatíveis com os da versão anterior.
+
+Depois da simplificação, colocamos de volta a exclusão de sessão, totalizando 8 funcionalidades. Sem ela, um filme com sessão nunca poderia ser excluído. A sessão só é excluída se não tiver assento ocupado na matriz.

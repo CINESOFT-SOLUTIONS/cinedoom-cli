@@ -1,16 +1,24 @@
 #ifndef INGRESSOS_H
 #define INGRESSOS_H
 
-#include "tipos.h"
+#include "sessoes.h"
 
+typedef struct {
+    int codigo, codSessao;
+    int fileira, coluna;
+    char cliente[51];
+} Ingresso;
+
+// Nó da lista simplesmente encadeada
+typedef struct NoIngresso {
+    Ingresso dado;
+    struct NoIngresso *prox;
+} NoIngresso;
+
+NoIngresso *venderIngresso(NoIngresso *lista, NoSessao *sessoes, NoFilme *filmes);
+NoIngresso *cancelarIngresso(NoIngresso *lista, NoSessao *sessoes);
 NoIngresso *carregarIngressos(NoSessao *sessoes);
-void        salvarIngressos(NoIngresso *lista);
-void        liberarIngressos(NoIngresso *lista);
-
-void venderIngresso(NoIngresso **lista, NoSessao *sessoes, NoFilme *filmes);
-void cancelarIngresso(NoIngresso **lista, NoSessao *sessoes);
-void listarIngressosDaSessao(NoIngresso *lista, NoSessao *sessoes, NoFilme *filmes);
-
-int sessaoTemIngresso(int cod_sessao);
+void salvarIngressos(NoIngresso *lista);
+void liberarIngressos(NoIngresso *lista);
 
 #endif

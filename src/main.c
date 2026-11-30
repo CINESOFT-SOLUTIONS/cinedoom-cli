@@ -1,157 +1,96 @@
+#include "ingressos.h" // Já inclui sessoes.h e filmes.h
+#include "utils.h"
 #include <stdio.h>
-#include <stdlib.h>
-#include "../include/tipos.h"
-#include "../include/utils.h"
-#include "../include/filmes.h"
-#include "../include/sessoes.h"
-#include "../include/ingressos.h"
 
-/* listas globais — acessadas via extern em sessoes.c e ingressos.c */
-NoFilme   *listaFilmes   = NULL;
-NoSessao  *listaSessoes  = NULL;
-NoIngresso *listaIngressos = NULL;
-
-// Banner
-
-void exibirBanner() {
-    printf("\n");
-    printf("  +==============================================================+\n");
-    printf("  |                      CINEDOOM CLI                            |\n");
-    printf("  +==============================================================+\n");
+void exibirMenu() {
+  printf("\n============= CINEDOOM =============\n");
+  printf("[1] Cadastrar filme\n");
+  printf("[2] Listar filmes\n");
+  printf("[3] Excluir filme\n");
+  printf("[4] Cadastrar sessao\n");
+  printf("[5] Listar sessoes\n");
+  printf("[6] Excluir sessao\n");
+  printf("[7] Vender ingresso\n");
+  printf("[8] Cancelar ingresso\n");
+  printf("[0] Sair\nOpcao: ");
 }
 
-// Menus
-
-void menuFilmes() {
-    int op;
-    do {
-        limparTela();
-        exibirBanner();
-        printf("  |                        FILMES                                |\n");
-        printf("  +==============================================================+\n");
-        printf("  |   [1] Cadastrar filme                                        |\n");
-        printf("  |   [2] Listar filmes                                          |\n");
-        printf("  |   [0] Voltar                                                 |\n");
-        printf("  +==============================================================+\n");
-        printf("  >> ");
-        op = lerInt();
-        switch (op) {
-            case 1: cadastrarFilme(&listaFilmes); salvarFilmes(listaFilmes); break;
-            case 2: listarFilmes(listaFilmes); break;
-        }
-    } while (op != 0);
+// Fica no main porque usa os filmes e as sessões
+NoFilme *excluirFilme(NoFilme *filmes, NoSessao *sessoes) {
+  printf("\n========== Excluir Filme ===========\n");
+  if (filmes == NULL) {
+    printf("Nenhum filme cadastrado.\n");
+    return filmes;
+  }
+  listarFilmes(filmes);
+  printf("\nCodigo do filme: ");
+  int codigo = lerInt();
+  if (buscarFilme(filmes, codigo) == NULL) {
+    printf("Filme nao encontrado.\n");
+    return filmes;
+  }
+  if (filmeTemSessao(sessoes, codigo)) {
+    printf("Nao pode excluir: o filme tem sessao cadastrada.\n");
+    return filmes;
+  }
+  printf("Filme excluido!\n");
+  return removerFilme(filmes, codigo);
 }
-
-void menuSessoes() {
-    int op;
-    do {
-        limparTela();
-        exibirBanner();
-        printf("  |                        SESSOES                               |\n");
-        printf("  +==============================================================+\n");
-        printf("  |   [1] Cadastrar sessao                                       |\n");
-        printf("  |   [2] Listar sessoes                                         |\n");
-        printf("  |   [0] Voltar                                                 |\n");
-        printf("  +==============================================================+\n");
-        printf("  >> ");
-        op = lerInt();
-        switch (op) {
-            case 1: cadastrarSessao(&listaSessoes, listaFilmes); salvarSessoes(listaSessoes); break;
-            case 2: listarSessoes(listaSessoes, listaFilmes); break;
-        }
-    } while (op != 0);
-}
-
-void menuSalas() {
-    limparTela();
-    exibirBanner();
-    printf("  |                         SALAS                                |\n");
-    printf("  +==============================================================+\n\n");
-    for (int i = 0; i < NUM_SALAS; i++)
-        printf("  %s — %d fileiras x %d colunas (%d assentos)\n",
-            SALAS[i].nome, SALAS[i].fileiras, SALAS[i].colunas,
-            SALAS[i].fileiras * SALAS[i].colunas);
-    pausar();
-}
-
-void menuIngressos() {
-    int op;
-    do {
-        limparTela();
-        exibirBanner();
-        printf("  |                       INGRESSOS                              |\n");
-        printf("  +==============================================================+\n");
-        printf("  |   [1] Vender ingresso                                        |\n");
-        printf("  |   [2] Cancelar ingresso                                      |\n");
-        printf("  |   [3] Listar ingressos de uma sessao                         |\n");
-        printf("  |   [0] Voltar                                                 |\n");
-        printf("  +==============================================================+\n");
-        printf("  >> ");
-        op = lerInt();
-        switch (op) {
-            case 1:
-                venderIngresso(&listaIngressos, listaSessoes, listaFilmes);
-                salvarIngressos(listaIngressos);
-                break;
-            case 2:
-                cancelarIngresso(&listaIngressos, listaSessoes);
-                salvarIngressos(listaIngressos);
-                break;
-            case 3:
-                listarIngressosDaSessao(listaIngressos, listaSessoes, listaFilmes);
-                break;
-        }
-    } while (op != 0);
-}
-
-// Main
 
 int main() {
-    /* garante que a pasta de dados existe */
-#ifdef _WIN32
-    system("mkdir dados 2>nul");
-#else
-    system("mkdir -p dados");
-#endif
+  // Os ingressos vêm por último porque marcam os assentos das sessões
+  NoFilme *filmes = carregarFilmes();
+  NoSessao *sessoes = carregarSessoes();
+  NoIngresso *ingressos = carregarIngressos(sessoes);
+  int opcao;
 
-    /* carrega dados do disco */
-    listaFilmes    = carregarFilmes();
-    listaSessoes   = carregarSessoes(listaFilmes);
-    listaIngressos = carregarIngressos(listaSessoes);
+  do {
+    exibirMenu();
+    opcao = lerInt();
+    switch (opcao) {
+    case 1:
+      filmes = cadastrarFilme(filmes);
+      salvarFilmes(filmes);
+      break;
+    case 2:
+      listarFilmes(filmes);
+      break;
+    case 3:
+      filmes = excluirFilme(filmes, sessoes);
+      salvarFilmes(filmes);
+      break;
+    case 4:
+      sessoes = cadastrarSessao(sessoes, filmes);
+      salvarSessoes(sessoes);
+      break;
+    case 5:
+      listarSessoes(sessoes, filmes);
+      break;
+    case 6:
+      sessoes = excluirSessao(sessoes, filmes);
+      salvarSessoes(sessoes);
+      break;
+    case 7:
+      ingressos = venderIngresso(ingressos, sessoes, filmes);
+      salvarIngressos(ingressos);
+      break;
+    case 8:
+      ingressos = cancelarIngresso(ingressos, sessoes);
+      salvarIngressos(ingressos);
+      break;
+    case 0:
+      printf("\n============ ATE LOGO! =============\n\n");
+      break;
+    default:
+      printf("Opcao invalida.\n");
+    }
+    if (opcao != 0) {
+      pausar();
+    }
+  } while (opcao != 0);
 
-    int op;
-    do {
-        limparTela();
-        exibirBanner();
-        printf("  |                     MENU PRINCIPAL                           |\n");
-        printf("  +==============================================================+\n");
-        printf("  |   [1] Filmes                                                 |\n");
-        printf("  |   [2] Sessoes                                                |\n");
-        printf("  |   [3] Salas                                                  |\n");
-        printf("  |   [4] Ingressos                                              |\n");
-        printf("  |   [0] Sair                                                   |\n");
-        printf("  +==============================================================+\n");
-        printf("  >> ");
-        op = lerInt();
-        switch (op) {
-            case 1: menuFilmes();   break;
-            case 2: menuSessoes();  break;
-            case 3: menuSalas();    break;
-            case 4: menuIngressos(); break;
-            case 0:
-                limparTela();
-                printf("\n  Obrigado por usar o CineDoom!\n\n");
-                break;
-            default:
-                printf("  Opcao invalida.\n");
-                pausar();
-        }
-    } while (op != 0);
-
-    /* libera memoria */
-    liberarFilmes(listaFilmes);
-    liberarSessoes(listaSessoes);
-    liberarIngressos(listaIngressos);
-
-    return 0;
+  liberarFilmes(filmes);
+  liberarSessoes(sessoes);
+  liberarIngressos(ingressos);
+  return 0;
 }

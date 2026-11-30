@@ -11,11 +11,11 @@
 | 3 | Kayque Vicente Silva |
 | 4 | Yury Nogueira de Oliveira Silva |
 
-- **Disciplina:** Algoritmos e Estruturas de Dados 1  
-- **Professor:** Edmundo  
-- **Instituição:** Universidade Federal de Goiás — Instituto de Informática  
-- **Prazo:** Primeira quinzena de dezembro  
-- **Peso:** 0.2 na média final  
+- **Disciplina:** Algoritmos e Estruturas de Dados 1
+- **Professor:** Edmundo
+- **Instituição:** Universidade Federal de Goiás — Instituto de Informática
+- **Prazo:** Primeira quinzena de dezembro
+- **Peso:** 0.2 na média final
 
 ---
 
@@ -39,28 +39,22 @@ Desenvolver um projeto compreendendo uma área real de mercado, contendo:
 
 - [x] Cadastrar filme
 - [x] Listar filmes
-- [x] Atualizar dados do filme
 - [x] Excluir filme
 - [x] Cadastrar sessão
 - [x] Listar sessões
-- [x] Atualizar dados da sessão
 - [x] Excluir sessão
-- [x] Listar salas disponíveis
 - [x] Vender ingresso
 - [x] Cancelar ingresso
-- [x] Listar ingressos de uma sessão
-
----
-
-## Progresso
-
-**[100%]** — Concluído
 
 ---
 
 ## Como compilar
 
+Execute a partir da raiz do projeto, para o programa encontrar a pasta `dados/`:
+
 ```bash
 gcc src/main.c src/filmes.c src/sessoes.c src/ingressos.c src/utils.c -I include -o cinedoom
 ./cinedoom
 ```
+
+Detalhes em [docs/SPEC.md](docs/SPEC.md).

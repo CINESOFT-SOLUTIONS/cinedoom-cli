@@ -1,354 +1,94 @@
 # Especificação do Sistema — CineDoom CLI
 
-## 0. Estrutura de Arquivos
+## 1. Estrutura de Arquivos
 
 ```
 cinedoom-cli/
-├── include/
-│   ├── tipos.h          ← enums, structs e constante SALAS (compartilhado por todos)
-│   ├── utils.h
-│   ├── filmes.h
-│   ├── sessoes.h
-│   └── ingressos.h
-├── src/
-│   ├── main.c           ← menu principal
-│   ├── utils.c          ← funções auxiliares
-│   ├── filmes.c
-│   ├── sessoes.c
-│   └── ingressos.c
-├── dados/
-│   ├── filmes.bin
-│   ├── sessoes.bin
-│   └── ingressos.bin
+├── include/    ← filmes.h, sessoes.h, ingressos.h, utils.h
+├── src/        ← main.c, filmes.c, sessoes.c, ingressos.c, utils.c
+├── dados/      ← filmes.bin, sessoes.bin, ingressos.bin
 └── docs/
 ```
 
----
+## 2. Funcionalidades
 
-## 1. Funcionalidades
+O menu principal tem uma opção para cada funcionalidade e `[0]` para sair.
 
-### A. Gerenciamento de Filmes
+| ID | Opção | Funcionalidade |
+|----|-------|----------------|
+| F01 | 1 | Cadastrar filme |
+| F02 | 2 | Listar filmes |
+| F03 | 3 | Excluir filme |
+| F04 | 4 | Cadastrar sessão |
+| F05 | 5 | Listar sessões |
+| F06 | 6 | Excluir sessão |
+| F07 | 7 | Vender ingresso (mostra o mapa de assentos) |
+| F08 | 8 | Cancelar ingresso (libera o assento) |
 
-| ID  | Funcionalidade |
-|-----|----------------|
-| F01 | Cadastrar filme |
-| F02 | Listar filmes (seleciona para ver detalhes) |
-| F03 | Atualizar dados do filme |
-| F04 | Excluir filme |
+## 3. TADs
 
----
+| TAD | Estrutura | Justificativa |
+|-----|-----------|---------------|
+| Filme | Lista simplesmente encadeada | O catálogo cresce sem tamanho definido |
+| Sessão | Lista simplesmente encadeada | Para achar conflito basta percorrer a lista uma vez |
+| Ingresso | Lista simplesmente encadeada | Não dá para prever o número de vendas |
 
-### B. Gerenciamento de Sessões
+Dentro de cada nó de sessão há uma matriz 8×10 de assentos (0 = livre, 1 = ocupado). Consultar ou ocupar um assento é O(1). Buscar, inserir e remover nas listas é O(n).
 
-| ID  | Funcionalidade |
-|-----|----------------|
-| F05 | Cadastrar sessão (com validação de conflito de horário) |
-| F06 | Listar sessões (seleciona para ver detalhes) |
-| F07 | Atualizar dados da sessão |
-| F08 | Excluir sessão |
-
----
-
-### C. Gerenciamento de Salas (pré-definidas no código)
-
-| ID  | Funcionalidade |
-|-----|----------------|
-| F09 | Listar salas disponíveis |
-
----
-
-### D. Gerenciamento de Ingressos
-
-| ID  | Funcionalidade |
-|-----|----------------|
-| F10 | Vender ingresso (escolhe sessão + assento, exibe mapa) |
-| F11 | Cancelar ingresso (libera o assento) |
-| F12 | Listar ingressos de uma sessão |
-
----
-
-## 2. Fluxo de Menus
-
-```
-[1] Filmes
-    [1] Cadastrar filme
-    [2] Listar filmes
-        → seleciona filme → exibe detalhes
-            [1] Atualizar
-            [2] Excluir
-            [0] Voltar
-    [0] Voltar
-
-[2] Sessões
-    [1] Cadastrar sessão
-    [2] Listar sessões
-        → seleciona sessão → exibe detalhes
-            [1] Atualizar
-            [2] Excluir
-            [0] Voltar
-    [0] Voltar
-
-[3] Salas
-    [1] Listar salas disponíveis
-    [0] Voltar
-
-[4] Ingressos
-    [1] Vender ingresso
-        → lista sessões → seleciona → exibe mapa de assentos → escolhe assento → confirma
-    [2] Cancelar ingresso
-        → lista sessões → seleciona → lista ingressos → seleciona → confirma
-    [3] Listar ingressos de uma sessão
-        → lista sessões → seleciona → exibe ingressos
-    [0] Voltar
-
-[0] Sair
-```
-
----
-
-## 3. Estruturas de Dados (TADs)
-
-| Entidade | TAD | Justificativa |
-|----------|-----|---------------|
-| **Filmes** | Lista Simplesmente Encadeada Ordenada | Alocação dinâmica conforme o catálogo cresce; mantém listagem ordenada (código/título); permite validar existência antes de cadastrar sessão ou excluir filme. |
-| **Sessões** | Lista Duplamente Encadeada Ordenada (por data/hora) | Grade cronológica; ponteiros anterior/próximo facilitam checar choque de horário na mesma sala e remover sessões sem varrer desde o início. |
-| **Ingressos** | Lista Simplesmente Encadeada | Número imprevisível de vendas; insere no fim (venda), remove específico (cancelamento), filtra por sessão; sem desperdício de memória. |
-| **Assentos** | Matriz de Ocupação (dentro de cada Sessão) | `fileiras × colunas` (0 = livre, 1 = ocupado); verificar/ocupar assento é O(1); facilita mapa visual na venda. |
-| **Salas** | Vetor Estático Constante (`const`) | 4 salas fixas no código; acesso direto por índice O(1); sem necessidade de CRUD ou arquivos extras. |
-
----
-
-## 4. Definição dos Dados e Structs C
-
-> Fonte de verdade dos campos, tipos e enums. Structs prontos para uso no código.
-
----
-
-### Filme
-
-| Campo | Tipo C | Restrição |
-|-------|--------|-----------|
-| `codigo` | `int` | único, auto-incremento, > 0 |
-| `titulo` | `char[101]` | não vazio |
-| `genero` | `enum Genero` | ver enum abaixo |
-| `duracao` | `int` | em minutos; entre 30 e 360 |
-| `classificacao` | `enum Classificacao` | ver enum abaixo |
-| `descricao` | `char[301]` | pode ser vazio |
+### Dados
 
 ```c
-typedef enum {
-    ACAO = 0,
-    COMEDIA,
-    DRAMA,
-    TERROR,
-    ANIMACAO,
-    ROMANCE,
-    FICCAO_CIENTIFICA,
-    DOCUMENTARIO
-} Genero;
-
-typedef enum {
-    LIVRE     =  0,
-    DEZ       = 10,
-    DOZE      = 12,
-    QUATORZE  = 14,
-    DEZESSEIS = 16,
-    DEZOITO   = 18
-} Classificacao;
-
 typedef struct {
-    int           codigo;
-    char          titulo[101];
-    Genero        genero;
-    int           duracao;
-    Classificacao classificacao;
-    char          descricao[301];
+    int codigo;
+    char titulo[51];
+    int duracao; // em minutos
 } Filme;
 
-typedef struct NoFilme {
-    Filme           dado;
-    struct NoFilme *prox;
-} NoFilme;
-```
-
----
-
-### Sessão
-
-| Campo | Tipo C | Restrição |
-|-------|--------|-----------|
-| `codigo` | `int` | único, auto-incremento, > 0 |
-| `cod_filme` | `int` | deve existir na lista de filmes |
-| `id_sala` | `int` | 1 a 4 |
-| `dia` | `int` | 1–31 |
-| `mes` | `int` | 1–12 |
-| `ano` | `int` | >= ano atual |
-| `hora` | `int` | 0–23 |
-| `minuto` | `int` | 0 ou 30 |
-
-> `horario_fim` não é armazenado — calculado em tempo de execução: `inicio + duracao_do_filme`.
-
-```c
 typedef struct {
-    int codigo;
-    int cod_filme;
-    int id_sala;
-    int dia, mes, ano;
-    int hora, minuto;
-    int assentos[10][12]; /* 0 = livre, 1 = ocupado; dimensões máximas */
+    int codigo, codFilme;
+    int dia, mes, ano, hora, minuto;
 } Sessao;
 
-typedef struct NoSessao {
-    Sessao           dado;
-    struct NoSessao *ant;
-    struct NoSessao *prox;
-} NoSessao;
-```
-
-> A matriz `assentos[10][12]` usa as dimensões máximas fixas para evitar alocação dinâmica. Apenas as posições dentro de `fileiras × colunas` da sala vinculada são válidas.
-
----
-
-### Sala (constante no código)
-
-```c
 typedef struct {
-    int  codigo;
-    char nome[20];
-    int  fileiras;
-    int  colunas;
-} Sala;
-
-const Sala SALAS[4] = {
-    {1, "Sala 1",   10, 12},  /* 120 assentos */
-    {2, "Sala 2",   10, 12},  /* 120 assentos */
-    {3, "Sala 3",   10, 12},  /* 120 assentos */
-    {4, "Sala VIP",  6, 10}   /*  60 assentos */
-};
-```
-
----
-
-### Ingresso
-
-| Campo | Tipo C | Restrição |
-|-------|--------|-----------|
-| `codigo` | `int` | único, auto-incremento, > 0 |
-| `cod_sessao` | `int` | deve existir na lista de sessões |
-| `fileira` | `int` | 0 a `(fileiras - 1)` da sala |
-| `coluna` | `int` | 0 a `(colunas - 1)` da sala |
-| `nome_cliente` | `char[101]` | não vazio |
-| `tipo` | `enum TipoIngresso` | ver enum abaixo |
-| `valor` | `float` | calculado conforme tipo |
-
-```c
-typedef enum {
-    INTEIRA      = 0,  /* R$ 30,00 */
-    MEIA_ENTRADA = 1   /* R$ 15,00 */
-} TipoIngresso;
-
-typedef struct {
-    int          codigo;
-    int          cod_sessao;
-    int          fileira;
-    int          coluna;
-    char         nome_cliente[101];
-    TipoIngresso tipo;
-    float        valor;
+    int codigo, codSessao;
+    int fileira, coluna;
+    char cliente[51];
 } Ingresso;
-
-typedef struct NoIngresso {
-    Ingresso           dado;
-    struct NoIngresso *prox;
-} NoIngresso;
 ```
 
-> `valor` é derivado do tipo no momento da venda e gravado no `.bin` para fins de relatório futuro.
+Fileira e coluna são guardadas a partir de 0 e mostradas a partir de 1.
 
----
+## 4. Regras de Negócio
 
-## 5. Regras de Negócio
+| ID | Regra |
+|----|-------|
+| RN01 | O código é gerado pelo sistema: o do último da lista + 1. Dois itens da lista nunca têm o mesmo código. |
+| RN02 | Título do filme e nome do cliente não podem ser vazios nem só espaços. |
+| RN03 | A duração do filme fica entre 30 e 360 minutos. |
+| RN04 | Não excluir filme que tenha sessão. |
+| RN05 | A sessão precisa de um filme cadastrado e de data e horário válidos. |
+| RN06 | Duas sessões do mesmo dia não podem se sobrepor. |
+| RN07 | A sessão deve terminar até a meia-noite. |
+| RN08 | Só vender assento que existe e está livre, em uma sessão cadastrada. |
+| RN09 | Cancelar um ingresso libera o assento. |
+| RN10 | Não excluir sessão que tenha ingresso vendido. |
 
-| ID   | Regra |
-|------|-------|
-| RN01 | Não excluir filme que tenha sessão cadastrada. |
-| RN02 | Não cadastrar/atualizar sessão em sala com horário sobreposto (fim = início + duração do filme). |
-| RN03 | Não vender assento já ocupado nem fora dos limites da sala. |
-| RN04 | Não excluir sessão que tenha ingressos vendidos (cancelá-los antes, com confirmação). |
-| RN05 | Códigos de filme, sessão e ingresso não podem se repetir. |
-| RN06 | Não cadastrar sessão com data/hora no passado. |
-| RN07 | Não vender ingresso para sessão que já ocorreu. |
-| RN08 | Não vender ingresso se a sala estiver com todos os assentos ocupados. |
-| RN09 | Não alterar a duração de um filme que já possua sessões vinculadas (evita conflito retroativo de horário na grade). |
-| RN10 | Não alterar a sala, data ou horário de uma sessão que já possua ingressos vendidos (evita assentos fora dos limites da nova sala). |
-| RN11 | Não cadastrar filme com duração menor que 30 minutos ou maior que 360 minutos. |
-| RN12 | Não cadastrar sessão com horário fora do intervalo 06:00–01:00 (madrugada do dia seguinte). |
-| RN13 | Não cancelar ingresso de sessão que já ocorreu. |
-| RN14 | Ao carregar os arquivos `.bin`, o próximo código gerado deve continuar do maior código existente + 1 (evita colisão com RN05 após reinício do programa). |
+Números fora do intervalo (duração, data, horário, fileira e coluna) são pedidos de novo na hora. O ano vai de 2026 a 2100. A data é pedida na ordem ano, mês, dia: o limite do dia depende do mês (e do ano, por causa de fevereiro).
 
----
+Se o último item for removido, o código dele pode ser usado de novo.
 
-## 6. Persistência em Disco
+### Conflito de horário (RN06)
 
-| Arquivo | Conteúdo |
-|---------|----------|
-| `filmes.bin` | Registros de filmes sem ponteiros |
-| `sessoes.bin` | Registros de sessões sem ponteiros nem matriz |
-| `ingressos.bin` | Registros de ingressos sem ponteiros |
-
-**Ordem de carregamento obrigatória:**
-1. `filmes.bin` → reconstrói lista de filmes
-2. `sessoes.bin` → reconstrói lista de sessões (referencia filme por código)
-3. `ingressos.bin` → reconstrói lista de ingressos + remonta matrizes de assentos (referencia sessão por código)
-
-> A matriz de assentos **não é gravada** — ela é remontada a partir dos ingressos no carregamento.
-
-### Formato dos registros
-
-```c
-typedef struct {
-    int  codigo;
-    char titulo[101];
-    int  genero;
-    int  duracao;
-    int  classificacao;
-    char descricao[301];
-} FilmeReg;               /* 418 bytes */
-
-typedef struct {
-    int codigo;
-    int cod_filme;
-    int id_sala;
-    int dia, mes, ano;
-    int hora, minuto;
-} SessaoReg;              /* 32 bytes — sem a matriz */
-
-typedef struct {
-    int   codigo;
-    int   cod_sessao;
-    int   fileira;
-    int   coluna;
-    char  nome_cliente[101];
-    int   tipo;
-    float valor;
-} IngressoReg;            /* 125 bytes */
-```
-
----
-
-## 7. Lógica de Conflito de Horário (RN02)
-
-Duas sessões **conflitam** na mesma sala se seus intervalos se sobrepõem:
+Os horários são convertidos para minutos (`hora * 60 + minuto`) e o fim é `inicio + duracao`. Há conflito quando:
 
 ```
-inicio_A = hora_A * 60 + minuto_A
-fim_A    = inicio_A + duracao_filme_A
-
-inicio_B = hora_B * 60 + minuto_B
-fim_B    = inicio_B + duracao_filme_B
-
-conflito = (inicio_A < fim_B) && (inicio_B < fim_A)
-           && mesma sala && mesma data
+mesma data && inicioA < fimB && inicioB < fimA
 ```
 
-> Intervalo considera apenas o dia — sessões em datas diferentes nunca conflitam. Adicionar 30 min de limpeza entre sessões é opcional: `fim_A + 30 > inicio_B`.
+Como a sessão não passa da meia-noite (RN07), só é preciso comparar sessões do mesmo dia.
+
+## 5. Persistência
+
+Cada arquivo guarda as structs da seção 3 em sequência, com `fwrite`, sem ponteiros. O arquivo é regravado após cada operação que altera a lista.
+
+Ordem de carregamento: filmes → sessões → ingressos. A matriz não é gravada: ela é remontada com os ingressos, por isso as sessões precisam vir antes. Ingressos com assento inválido (arquivo danificado) são ignorados.
