@@ -40,7 +40,6 @@ função deverá tratar a situação de fila cheia.
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 typedef struct {
   int codigoImovel;
@@ -56,9 +55,9 @@ typedef struct {
   int quantidadeBanheiros;
   int quantidadeVagasGaragem;
   double valorVenda;
-  double valorMensalLocacao; // Funcionalidade 1
-  int finalidade;            // 1 = venda, 2 = locacao, 3 = ambas
-  int situacao;              // 1 = disponivel, 2 = vendido, 3 = alugado
+  double valorMensalLocacao;
+  int finalidade; // 1 = venda, 2 = locação, 3 = ambas
+  int situacao;   // 1 = disponível, 2 = vendido, 3 = alugado
 } Imovel;
 
 typedef struct Elem {
@@ -86,7 +85,7 @@ void inserir_elemento(Lista *l, Imovel X) {
   q = (ponteiro)malloc(sizeof(Caixa));
 
   if (q == NULL)
-    return; // Se a lista estiver vazia.
+    return; // Falha na alocação de memória.
 
   q->chave = X;
 
@@ -106,3 +105,46 @@ void inserir_elemento(Lista *l, Imovel X) {
 }
 
 // FUNCIONALIDADE 2
+// Complexidade: O(n)
+
+#include <stdio.h>
+#define MAX 100
+
+typedef struct {
+  int codigo;
+  char nomeRazaoSocial[100];
+  char cpf_cnpj[19];
+  int tipoPessoa; // 1 = Física, 2 = Jurídica (ou 0 e 1)
+  char endereco[150];
+  char telefone[20];
+  char email[100];
+  double rendaMensal;
+} Cliente;
+
+typedef struct {
+  Cliente item[MAX];
+  int prim, ult, tam;
+} listaEst;
+
+int pesquisarClientes(listaEst L, double valorAluguel) {
+  int i, quantidade = 0;
+
+  for (i = L.prim; i < L.ult; i++) {
+    if (L.item[i].rendaMensal >= (3 * valorAluguel)) {
+      printf("\nCliente encontrado!\n");
+      printf("Codigo: %d\n", L.item[i].codigo);
+      printf("Nome: %s\n", L.item[i].nomeRazaoSocial);
+      printf("Renda mensal: %.2lf\n", L.item[i].rendaMensal);
+
+      quantidade++;
+    }
+  }
+
+  return quantidade;
+}
+
+// FUNCIONALIDADE 3
+// Complexidade: O(n)
+
+// FUNCIONALIDADE 4
+// Complexidade: O(1)
