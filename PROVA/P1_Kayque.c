@@ -24,3 +24,28 @@ ponteiros de início e fim da estrutura
 
 */
 
+void inserirImovel(Imovel lista[], int *qtd, Imovel novo) {
+    int i;
+
+    if (*qtd == 100) {
+        printf("Lista cheia!\n");
+        return;
+    }
+
+    for (i = 0; i < *qtd; i++) {
+        if (lista[i].codigo == novo.codigo) {
+            printf("Codigo duplicado!\n");
+            return;
+        }
+    }
+
+    i = *qtd;
+
+    while (i > 0 && lista[i - 1].codigo > novo.codigo) {
+        lista[i] = lista[i - 1];
+        i--;
+    }
+
+    lista[i] = novo;
+    (*qtd)++;
+}
