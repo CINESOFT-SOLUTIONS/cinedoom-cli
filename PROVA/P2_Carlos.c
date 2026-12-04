@@ -104,3 +104,5 @@ void inserir_elemento(Lista *l, Imovel X) {
   if (p == l->ult)
     l->ult = q;
 }
+
+// FUNCIONALIDADE 2
