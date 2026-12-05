@@ -114,7 +114,7 @@ typedef struct {
   int codigo;
   char nomeRazaoSocial[100];
   char cpf_cnpj[19];
-  int tipoPessoa; // 1 = Física, 2 = Jurídica (ou 0 e 1)
+  int tipoPessoa; // 1 = Física, 2 = Jurídica
   char endereco[150];
   char telefone[20];
   char email[100];
@@ -140,11 +140,102 @@ int pesquisarClientes(listaEst L, double valorAluguel) {
     }
   }
 
+  if (quantidade == 0) {
+    printf("Nenhum cliente encontrado.\n");
+  }
+
   return quantidade;
 }
 
 // FUNCIONALIDADE 3
-// Complexidade: O(n)
+// Complexidade: O(1)
+
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    int codigoContrato;
+    int codigoImovel;
+    int codigoCliente;
+    int codigoCorretor;
+    int tipo; // 1 = Venda, 2 = Locação
+    char dataNegociacao[11];
+    double valorNegociado;
+    char motivoCancelamento[200];
+    int situacao; // 1 = Em andamento, 2 = Concluída, 3 = Cancelada
+} Contrato;
+
+typedef struct Elem {
+  Contrato chave;
+  struct Elem *prox;
+} Caixa;
+
+typedef Caixa *ponteiro;
+
+typedef struct {
+  ponteiro topo;
+  int qtd;
+} Pilha;
+
+void inicializaPilha(Pilha *p) {
+  p->topo = NULL;
+  p->qtd = 0;
+}
+
+void empilhar(Pilha *p, Contrato X) {
+  ponteiro q;
+
+  q = (ponteiro)malloc(sizeof(Caixa));
+
+  if (q == NULL)
+    return; // Falha na alocação de memória.
+
+  q->chave = X;
+  q->prox = p->topo;
+  p->topo = q;
+  p->qtd++;
+}
 
 // FUNCIONALIDADE 4
 // Complexidade: O(1)
+
+#define MAX 50
+
+typedef struct {
+    int codigoContrato;
+    int codigoImovel;
+    int codigoCliente;
+    int codigoCorretor;
+    int tipo;  // 1 = Venda, 2 = Locação
+    char dataNegociacao[11];
+    double valorNegociado;
+    int situacao; //1 = Em andamento, 2 = Concluída, 3 = Cancelada
+} Contrato;
+
+
+typedef struct {
+    Contrato item[MAX];
+    int inicio, fim, qtd;
+} Fila;
+
+void inicializaFila(Fila *f) {
+    f->inicio = 0;
+    f->fim = 0;
+    f->qtd = 0;
+}
+
+int verificaFilaCheia(Fila f) {
+    return (f.qtd == MAX);
+}
+
+void enfileirar(Fila *f, Contrato X) {
+    if (verificaFilaCheia(*f)) {
+        printf("Fila Cheia - Nao e possivel inserir\n");
+    } else {
+        f->item[f->fim] = X;
+        f->fim = (f->fim + 1) % MAX;
+        f->qtd++;
+
+        printf("Solicitacao inserida com sucesso\n");
+    }
+}
