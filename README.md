@@ -99,17 +99,13 @@ gcc src/*.c -o cinedoom
 ./cinedoom
 ```
 
-### No Windows
-
-Com o gcc instalado (por exemplo, pelo MinGW), o comando de compilação é o mesmo. Para executar, use `cinedoom.exe` no Prompt de Comando ou `.\cinedoom` no PowerShell.
-
 ---
 
-## Como funciona (resumo)
+## Resumo
 
 - Cada parte do sistema é um **TAD** com interface (`include/*.h`) e implementação (`src/*.c`): filmes, sessões e ingressos.
 - Os três TADs usam **lista simplesmente encadeada com cabeça** (`prim`, `ult`, `qtd`), no modelo visto em sala.
 - Cada sessão tem uma **matriz 8×10 de assentos** (0 = livre, 1 = ocupado).
 - Os dados são gravados em **arquivos binários** (`fwrite`/`fread`): carregados ao abrir e gravados ao sair.
 
-Requisitos e regras de negócio em [REQUISITOS.md](REQUISITOS.md). Funções do sistema em [FUNCOES.md](FUNCOES.md).
+Requisitos e regras de negócio estão em [REQUISITOS.md](REQUISITOS.md). Funções do sistema estão em [FUNCOES.md](FUNCOES.md).
