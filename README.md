@@ -12,7 +12,7 @@
 | 202600700 | Yury Nogueira de Oliveira Silva |
 
 - **Disciplina:** Algoritmos e Estruturas de Dados 1
-- **Professor:** Edmundo
+- **Professor:** Dr. Edmundo Sérgio Spoto
 - **Instituição:** Universidade Federal de Goiás, Instituto de Informática
 - **Data de Entrega:** 08/12/2026
 
