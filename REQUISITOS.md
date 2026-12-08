@@ -6,8 +6,7 @@
 cinedoom-cli/
 ├── include/    ← filmes.h, sessoes.h, ingressos.h, utils.h
 ├── src/        ← main.c, filmes.c, sessoes.c, ingressos.c, utils.c
-├── dados/      ← filmes.bin, sessoes.bin, ingressos.bin
-└── docs/
+└── dados/      ← filmes.bin, sessoes.bin, ingressos.bin
 ```
 
 ## 2. Funcionalidades
@@ -29,7 +28,7 @@ O menu principal tem uma opção para cada funcionalidade e `[0]` para sair.
 
 | TAD | Estrutura | Justificativa |
 |-----|-----------|---------------|
-| Filme | Lista simplesmente encadeada | O catálogo cresce sem tamanho definido |
+| Filme | Lista simplesmente encadeada | Os filmes crescem sem tamanho definido |
 | Sessão | Lista simplesmente encadeada | Para achar conflito basta percorrer a lista uma vez |
 | Ingresso | Lista simplesmente encadeada | Não dá para prever o número de vendas |
 
