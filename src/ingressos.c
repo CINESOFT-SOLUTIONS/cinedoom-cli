@@ -41,9 +41,9 @@ void exibir_mapa(Sessao x) {
   }
   printf("\n");
 
-  // Uma linha por fileira: o número dela e depois os assentos
+  // Uma linha por fileira: a letra dela ('A' + 0 = 'A', 'A' + 1 = 'B'...) e depois os assentos
   for (i = 0; i < FILEIRAS; i++) {
-    printf("%3d", i + 1);
+    printf("%3c", 'A' + i);
     for (j = 0; j < COLUNAS; j++) {
       if (x.assentos[i][j] == 1) {
         printf("  X");
@@ -80,9 +80,10 @@ void vender_ingresso(ListaIngressos *l, ListaSessoes sessoes, ListaFilmes filmes
 
   exibir_mapa(sessao->elem);
 
-  // O usuário conta a partir de 1 e a matriz a partir de 0
-  printf("\nFileira (1 a %d): ", FILEIRAS);
-  x.fileira = ler_intervalo(1, FILEIRAS) - 1;
+  /* A fileira é uma letra e a coluna um número, mas a matriz conta a partir de 0:
+     a letra vira índice com - 'A' ('C' - 'A' = 2) e a coluna com - 1 */
+  printf("\nFileira (A a %c): ", 'A' + FILEIRAS - 1);
+  x.fileira = ler_letra('A' + FILEIRAS - 1) - 'A';
   printf("Coluna (1 a %d): ", COLUNAS);
   x.coluna = ler_intervalo(1, COLUNAS) - 1;
 
@@ -123,8 +124,8 @@ void cancelar_ingresso(ListaIngressos *l, ListaSessoes sessoes) {
 
   // Mostra os ingressos para o usuário escolher
   for (p = l->prim->prox; p != NULL; p = p->prox) {
-    printf("[%d] %s - sessao %d, fileira %d, coluna %d\n", p->elem.codigo,
-           p->elem.cliente, p->elem.cod_sessao, p->elem.fileira + 1,
+    printf("[%d] %s - sessao %d, assento %c%d\n", p->elem.codigo,
+           p->elem.cliente, p->elem.cod_sessao, 'A' + p->elem.fileira,
            p->elem.coluna + 1);
   }
 

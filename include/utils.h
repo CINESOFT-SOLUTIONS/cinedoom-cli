@@ -16,4 +16,7 @@ int texto_vazio(char *texto);
 // Lê um inteiro, repetindo até ele estar dentro do intervalo
 int ler_intervalo(int min, int max);
 
+// Lê uma letra de A até ultima (aceita minúscula) e devolve ela em maiúscula
+char ler_letra(char ultima);
+
 #endif

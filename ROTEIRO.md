@@ -248,7 +248,7 @@ typedef struct {
 ```
 
 - Cada sessão tem a **sua** sala: uma matriz 8×10 de inteiros. `0` = livre, `1` = ocupado.
-- O usuário digita fileira e coluna **a partir de 1**; o programa subtrai 1, porque a matriz começa em **0**.
+- O usuário digita a fileira como **letra** (A a H) e a coluna como **número** (1 a 10). Como a matriz começa em **0**, o programa converte: a letra com `- 'A'` (`'C' - 'A'` dá 2, porque em C um `char` é um número) e a coluna com `- 1`.
 - A matriz fica **dentro da struct `Sessao`** (nos dados, não na caixa). Assim ela vai **junto para o arquivo**, como no exemplo do teatro visto em sala.
 - `Sessao x = {0};` no cadastro zera a struct inteira, inclusive a matriz: todos os assentos começam livres.
 
@@ -344,7 +344,7 @@ Como nenhuma sessão passa da meia-noite, basta comparar as do mesmo dia.
 
 1. Mostra as sessões e pede o código. `buscar_sessao` devolve **o endereço da caixa da sessão**.
 2. `exibir_mapa` desenha a matriz: `O` livre, `X` ocupado.
-3. Pede fileira e coluna (1 a 8 e 1 a 10) e subtrai 1.
+3. Pede a fileira com `ler_letra` (A a H) e a coluna com `ler_intervalo` (1 a 10), e converte as duas para índices da matriz.
 4. Se `assentos[i][j] == 1`, o assento já está ocupado (RN08).
 5. Pede o nome do cliente (não pode ser vazio).
 6. Código = `ult + 1`, marca `assentos[i][j] = 1` **na sessão** e insere o ingresso.
@@ -353,7 +353,7 @@ Como nenhuma sessão passa da meia-noite, basta comparar as do mesmo dia.
 
 **`cancelar_ingresso`** — [ingressos.c:110](src/ingressos.c#L110) — **Opção 8.** Mostra os ingressos, pede o código, acha a caixa com o padrão de remoção, **libera o assento** na sessão (`assentos[i][j] = 0`, RN09) e remove a caixa.
 
-**`exibir_mapa`** — dois `for`: o de fora anda pelas fileiras e o de dentro pelas colunas. Primeiro imprime a linha com os números das colunas.
+**`exibir_mapa`** — dois `for`: o de fora anda pelas fileiras e o de dentro pelas colunas. Primeiro imprime a linha com os números das colunas; depois, cada fileira começa com a sua letra (`'A' + i`).
 
 > O ingresso guarda `cod_sessao`, `fileira` e `coluna`. A sessão guarda a matriz. As duas informações ficam sempre de acordo porque vender e cancelar mudam as duas ao mesmo tempo.
 
@@ -365,6 +365,7 @@ Funções de apoio para o programa **não quebrar com entrada errada**:
 |--------|-----------|
 | `ler_int` | Repete até o usuário digitar um número sozinho na linha. `abc` ou `12abc` não passam. O `scanf` devolve 1 se leu um número, e o `getchar` confere se logo depois veio o Enter |
 | `ler_intervalo(min, max)` | Usa `ler_int` e repete até o número estar entre `min` e `max` |
+| `ler_letra(ultima)` | Repete até vir uma única letra entre `A` e `ultima`. Aceita minúscula convertendo pela tabela ASCII: `letra - 'a' + 'A'` |
 | `ler_string` | Lê uma linha inteira com espaços (`fgets`) e troca o `\n` do final por `\0`. Se o texto for grande demais, descarta o resto |
 | `texto_vazio` | Devolve 1 se o texto só tem espaços (impede título ou nome em branco) |
 | `limpar_buffer` | Joga fora o que sobrou na linha digitada, até o Enter |
@@ -398,16 +399,16 @@ Siga os passos abaixo. A coluna "Mostrar" diz o que comentar em cada passo.
 | 8 | 4 | filme `2`, `2028`, `2`, `29`, `22`, `30` | **Erro:** Duna termina depois da meia-noite |
 | 9 | 4 | filme `2`, `2028`, `3`, `1`, `20`, `0` | Sessão 2 cadastrada |
 | 10 | 5 | — | As sessões com data, hora e título |
-| 11 | 7 | sessão `1`, fileira `3`, coluna `4`, `Ana` | Mapa todo `O`; ingresso 1 vendido |
-| 12 | 7 | sessão `1`, fileira `3`, coluna `4` | Mapa com `X` na 3-4 e **erro:** assento ocupado |
-| 13 | 7 | sessão `1`, fileira `9` → `5`, coluna `5`, `Bia` | Fileira 9 é pedida de novo. Ingresso 2 |
+| 11 | 7 | sessão `1`, fileira `c`, coluna `4`, `Ana` | Mapa todo `O`; a letra minúscula é aceita; ingresso 1 vendido no C4 |
+| 12 | 7 | sessão `1`, fileira `C`, coluna `4` | Mapa com `X` no C4 e **erro:** assento ocupado |
+| 13 | 7 | sessão `1`, fileira `Z` → `E`, coluna `5`, `Bia` | Fileira Z é pedida de novo. Ingresso 2 no E5 |
 | 14 | 3 | filme `1` | **Erro:** o filme tem sessão (RN04) |
 | 15 | 6 | sessão `1` | **Erro:** a sessão tem ingresso vendido (RN10) |
 | 16 | 6 | sessão `2` | Sessão 2 excluída (não tinha ingresso) |
-| 17 | 8 | ingresso `1` | Cancelado: o assento 3-4 é liberado |
+| 17 | 8 | ingresso `1` | A lista mostra `assento C4`; cancelado, o C4 é liberado |
 | 18 | 0 | — | "ATE LOGO": aqui os arquivos são gravados |
 | 19 | — | `ls -l dados` | Os 3 arquivos `.bin` criados. Comentar os tamanhos (filmes: 2 × 60 = 120 bytes) |
-| 20 | — | `./cinedoom` e opção `7`, sessão `1` | **Persistência:** os dados voltaram e o mapa mostra o `X` só na 5-5 (o 3-4 foi cancelado). Sair com `0` |
+| 20 | — | `./cinedoom` e opção `7`, sessão `1` | **Persistência:** os dados voltaram e o mapa mostra o `X` só no E5 (o C4 foi cancelado). Sair com `0` |
 
 Se der tempo, digitar `abc` no menu para mostrar que o `ler_int` pede de novo em vez de travar.
 

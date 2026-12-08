@@ -1,13 +1,13 @@
 # Funções do CineDoom CLI
 
-O sistema tem **39 funções** em 5 arquivos. 
+O sistema tem **40 funções** em 5 arquivos. 
 
 | Arquivo | Funções |
 |---------|---------|
 | [filmes.c](src/filmes.c) | 9 |
 | [sessoes.c](src/sessoes.c) | 13 |
 | [ingressos.c](src/ingressos.c) | 8 |
-| [utils.c](src/utils.c) | 6 |
+| [utils.c](src/utils.c) | 7 |
 | [main.c](src/main.c) | 3 |
 
 ---
@@ -78,7 +78,7 @@ Variações:
 | 4 | `void cadastrar_sessao(ListaSessoes *l, ListaFilmes filmes)` | sessoes.c | Pede filme, data (ano → mês → dia) e horário, e valida meia-noite e conflito | RN01, RN05, RN06, RN07 |
 | 5 | `void exibir_sessoes(ListaSessoes l, ListaFilmes filmes)` | sessoes.c | Mostra `[código] dd/mm/aaaa hh:mm - título` | Nenhuma |
 | 6 | `void excluir_sessao(ListaSessoes *l, ListaFilmes filmes)` | sessoes.c | Remove a sessão se ela não tiver ingresso vendido | RN10 |
-| 7 | `void vender_ingresso(ListaIngressos *l, ListaSessoes sessoes, ListaFilmes filmes)` | ingressos.c | Mostra o mapa, pede fileira, coluna e nome, e marca o assento com 1 | RN01, RN02, RN08 |
+| 7 | `void vender_ingresso(ListaIngressos *l, ListaSessoes sessoes, ListaFilmes filmes)` | ingressos.c | Mostra o mapa, pede fileira (letra), coluna (número) e nome, e marca o assento com 1 | RN01, RN02, RN08 |
 | 8 | `void cancelar_ingresso(ListaIngressos *l, ListaSessoes sessoes)` | ingressos.c | Remove o ingresso e volta o assento para 0 | RN09 |
 
 `excluir_filme` fica no `main.c` porque precisa de duas listas: filmes e sessões.
@@ -107,7 +107,7 @@ Todas são internas, menos `filme_tem_sessao`, que é usada pelo `main`.
 | Função | Arquivo | O que faz |
 |--------|---------|-----------|
 | `void exibir_menu()` | main.c | Mostra as opções de 0 a 8 |
-| `void exibir_mapa(Sessao x)` | ingressos.c (interna) | Desenha a matriz 8×10 com `O` (livre) e `X` (ocupado), usando dois `for` |
+| `void exibir_mapa(Sessao x)` | ingressos.c (interna) | Desenha a matriz 8×10 com `O` (livre) e `X` (ocupado), usando dois `for`. As fileiras aparecem como letras (`'A' + i`) e as colunas como números |
 
 ---
 
@@ -117,6 +117,7 @@ Todas são internas, menos `filme_tem_sessao`, que é usada pelo `main`.
 |--------|--------|-----------|
 | `int ler_int()` | Pública | Repete até o usuário digitar um número sozinho na linha |
 | `int ler_intervalo(int min, int max)` | Pública | Usa `ler_int` e repete até o número estar entre `min` e `max` |
+| `char ler_letra(char ultima)` | Pública | Repete até o usuário digitar uma única letra entre `A` e `ultima` (minúscula também vale) e devolve em maiúscula |
 | `void ler_string(char *texto, int tamanho)` | Pública | Lê a linha inteira com `fgets` e troca o `\n` final por `\0` |
 | `int texto_vazio(char *texto)` | Pública | Devolve 1 se o texto só tem espaços |
 | `void pausar()` | Pública | Espera o Enter e limpa a tela |

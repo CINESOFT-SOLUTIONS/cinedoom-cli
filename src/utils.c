@@ -71,3 +71,27 @@ int texto_vazio(char *texto) {
   }
   return 1;
 }
+
+// Repete até o usuário digitar uma única letra entre A e ultima (minúscula também vale)
+char ler_letra(char ultima) {
+  char texto[3];
+  char letra;
+  int valida = 0;
+
+  while (!valida) {
+    ler_string(texto, 3);
+    letra = texto[0];
+
+    // Se for minúscula, passa para maiúscula: 'c' - 'a' dá 2 (a posição no alfabeto) e 'A' + 2 dá 'C'
+    if (letra >= 'a' && letra <= 'z') {
+      letra = letra - 'a' + 'A';
+    }
+
+    // Vale se estiver entre A e ultima e se texto[1] for o fim do texto (uma letra só)
+    valida = letra >= 'A' && letra <= ultima && texto[1] == '\0';
+    if (!valida) {
+      printf("Valor invalido. Digite uma letra de A a %c: ", ultima);
+    }
+  }
+  return letra;
+}

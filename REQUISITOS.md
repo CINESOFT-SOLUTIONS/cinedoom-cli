@@ -80,7 +80,7 @@ typedef struct {
 } ListaFilmes;
 ```
 
-Fileira e coluna são guardadas a partir de 0 e mostradas a partir de 1.
+Fileira e coluna são guardadas como números a partir de 0. Na tela, a fileira aparece como letra (A a H) e a coluna como número (1 a 10): o assento `fileira = 2, coluna = 3` é mostrado como **C4**.
 
 ## 4. Regras de Negócio
 
@@ -97,7 +97,7 @@ Fileira e coluna são guardadas a partir de 0 e mostradas a partir de 1.
 | RN09 | Cancelar um ingresso libera o assento. |
 | RN10 | Não excluir sessão que tenha ingresso vendido. |
 
-Números fora do intervalo (duração, data, horário, fileira e coluna) são pedidos de novo na hora. O ano vai de 2026 a 2100. A data é pedida na ordem ano, mês, dia: o limite do dia depende do mês (e do ano, por causa de fevereiro).
+Valores fora do intervalo (duração, data, horário, fileira e coluna) são pedidos de novo na hora. A fileira aceita letra maiúscula ou minúscula. O ano vai de 2026 a 2100. A data é pedida na ordem ano, mês, dia: o limite do dia depende do mês (e do ano, por causa de fevereiro).
 
 Se o último item for removido, o código dele pode ser usado de novo.
 
