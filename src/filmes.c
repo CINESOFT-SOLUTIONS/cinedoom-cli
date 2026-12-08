@@ -3,121 +3,128 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// Insere no fim da lista e devolve o início dela
-NoFilme *inserirFilme(NoFilme *lista, Filme f) {
-  // Cria o nó novo; o prox é NULL porque ele será o último da lista
-  NoFilme *novo = malloc(sizeof(NoFilme));
-  novo->dado = f;
-  novo->prox = NULL;
+// Cria a cabeça: uma caixa sem filme que fica sempre no início da lista
+void inicializa_filmes(ListaFilmes *l) {
+  l->prim = (ponteiro_filme)malloc(sizeof(CaixaFilme));
+  l->ult = l->prim;
+  l->prim->prox = NULL;
+  l->qtd = 0;
 
-  // Se a lista está vazia, o nó novo vira o primeiro
-  if (lista == NULL) {
-    return novo;
-  }
-
-  // Anda até o último nó da lista
-  NoFilme *atual = lista;
-  while (atual->prox != NULL) {
-    atual = atual->prox;
-  }
-  atual->prox = novo;
-  return lista;
+  // A cabeça tem código 0, assim o primeiro cadastrado recebe o código 1
+  l->prim->elem.codigo = 0;
 }
 
-// Procura o filme pelo código e devolve o nó dele (ou NULL se não achar)
-NoFilme *buscarFilme(NoFilme *lista, int codigo) {
-  // Percorre a lista: atual começa no primeiro nó e avança até chegar em NULL
-  for (NoFilme *atual = lista; atual != NULL; atual = atual->prox) {
-    if (atual->dado.codigo == codigo) {
-      return atual;
-    }
-  }
-  return NULL;
+// Insere no fim da lista (como os códigos só crescem, ela continua em ordem de código)
+void inserir_filme(ListaFilmes *l, Filme x) {
+  ponteiro_filme q;
+
+  // Cria a caixa nova; o prox é NULL porque ela será a última
+  q = (ponteiro_filme)malloc(sizeof(CaixaFilme));
+  q->elem = x;
+  q->prox = NULL;
+
+  // A última caixa passa a apontar para a nova, e a nova vira a última
+  l->ult->prox = q;
+  l->ult = q;
+  l->qtd++;
 }
 
-// Pede os dados, valida e insere na lista. Se algo for inválido, devolve a lista sem mudar
-NoFilme *cadastrarFilme(NoFilme *lista) {
-  Filme f = {0};
+// Procura o filme pelo código e devolve a caixa dele (ou NULL se não achar)
+ponteiro_filme buscar_filme(ListaFilmes l, int codigo) {
+  // O primeiro filme fica na caixa depois da cabeça
+  ponteiro_filme p = l.prim->prox;
+
+  while (p != NULL && p->elem.codigo != codigo) {
+    p = p->prox;
+  }
+  return p;
+}
+
+// Pede os dados, valida e insere na lista. Se algo for inválido, a lista não muda
+void cadastrar_filme(ListaFilmes *l) {
+  Filme x = {0};
 
   printf("\n========= Cadastrar Filme ==========\n");
   printf("Titulo (ate 50 letras): ");
-  lerString(f.titulo, 51);
-  if (textoVazio(f.titulo)) {
+  ler_string(x.titulo, 51);
+  if (texto_vazio(x.titulo)) {
     printf("O titulo nao pode ser vazio.\n");
-    return lista;
+    return;
   }
 
   printf("Duracao em minutos (30 a 360): ");
-  f.duracao = lerIntervalo(30, 360);
+  x.duracao = ler_intervalo(30, 360);
 
-  // A lista fica em ordem de código, então o novo é o último + 1
-  f.codigo = 1;
-  for (NoFilme *atual = lista; atual != NULL; atual = atual->prox) {
-    f.codigo = atual->dado.codigo + 1;
-  }
+  // A lista fica em ordem de código, então o novo é o código do último + 1 (com a lista vazia, o último é a cabeça)
+  x.codigo = l->ult->elem.codigo + 1;
 
-  printf("Filme cadastrado com codigo %d!\n", f.codigo);
-  return inserirFilme(lista, f);
+  inserir_filme(l, x);
+  printf("Filme cadastrado com codigo %d!\n", x.codigo);
 }
 
 // Mostra todos os filmes, um por linha
-void listarFilmes(NoFilme *lista) {
+void exibir_filmes(ListaFilmes l) {
+  ponteiro_filme p;
+
   printf("\n============== Filmes ==============\n");
-  if (lista == NULL) {
+  if (l.prim == l.ult) {
     printf("Nenhum filme cadastrado.\n");
     return;
   }
 
-  // Mostra cada filme da lista
-  for (NoFilme *atual = lista; atual != NULL; atual = atual->prox) {
-    printf("[%d] %s (%d min)\n", atual->dado.codigo, atual->dado.titulo,
-           atual->dado.duracao);
+  // Percorre a lista a partir da caixa depois da cabeça até chegar em NULL
+  for (p = l.prim->prox; p != NULL; p = p->prox) {
+    printf("[%d] %s (%d min)\n", p->elem.codigo, p->elem.titulo,
+           p->elem.duracao);
   }
 }
 
-// Tira da lista um filme que existe e devolve o início dela
-NoFilme *removerFilme(NoFilme *lista, int codigo) {
-  // Procura o filme guardando também o nó anterior a ele
-  NoFilme *anterior = NULL;
-  NoFilme *atual = lista;
-  while (atual != NULL && atual->dado.codigo != codigo) {
-    anterior = atual;
-    atual = atual->prox;
+// Tira da lista um filme que existe e libera a caixa dele
+void remover_filme(ListaFilmes *l, int codigo) {
+  ponteiro_filme p, q;
+
+  // p para na caixa anterior à do filme (graças à cabeça, até o primeiro filme tem uma anterior)
+  p = l->prim;
+  while (p != l->ult && codigo > p->prox->elem.codigo) {
+    p = p->prox;
   }
 
-  // Se era o primeiro nó, o início da lista muda; senão, o anterior passa a apontar para o próximo
-  if (anterior == NULL) {
-    lista = atual->prox;
-  } else {
-    anterior->prox = atual->prox;
+  // q é a caixa do filme; p passa a apontar para a caixa seguinte a ela
+  q = p->prox;
+  p->prox = q->prox;
+
+  // Se q era a última caixa, p passa a ser a última
+  if (q == l->ult) {
+    l->ult = p;
   }
-  free(atual);
-  return lista;
+  l->qtd--;
+  free(q);
 }
 
-// Lê o arquivo e monta a lista (se o arquivo não existe, a lista começa vazia)
-NoFilme *carregarFilmes() {
-  NoFilme *lista = NULL;
-  Filme f;
+// Lê o arquivo e insere cada filme na lista (se o arquivo não existe, a lista continua vazia)
+void carregar_filmes(ListaFilmes *l) {
+  Filme x;
 
   // "rb" abre o arquivo para leitura em binário
   FILE *arq = fopen("dados/filmes.bin", "rb");
 
-  // Sem arquivo ainda (primeira vez que o programa roda): lista vazia
-  if (arq == NULL) {
-    return NULL;
-  }
+  // Cria a lista vazia (só com a cabeça), mesmo que o arquivo não exista
+  inicializa_filmes(l);
 
-  // O fread devolve 1 enquanto conseguir ler um registro inteiro do arquivo
-  while (fread(&f, sizeof(Filme), 1, arq) == 1) {
-    lista = inserirFilme(lista, f);
+  // Se arq é NULL, o arquivo ainda não existe (primeira vez que o programa roda)
+  if (arq != NULL) {
+    // O fread devolve 1 enquanto conseguir ler um registro inteiro do arquivo
+    while (fread(&x, sizeof(Filme), 1, arq) == 1) {
+      inserir_filme(l, x);
+    }
+    fclose(arq);
   }
-  fclose(arq);
-  return lista;
 }
 
 // Regrava o arquivo com todos os filmes da lista
-void salvarFilmes(NoFilme *lista) {
+void salvar_filmes(ListaFilmes l) {
+  ponteiro_filme p;
+
   // "wb" abre para escrita em binário e apaga o conteúdo antigo
   FILE *arq = fopen("dados/filmes.bin", "wb");
 
@@ -128,18 +135,20 @@ void salvarFilmes(NoFilme *lista) {
   }
 
   // Grava cada filme no arquivo (o fwrite grava a struct inteira de uma vez)
-  for (NoFilme *atual = lista; atual != NULL; atual = atual->prox) {
-    fwrite(&atual->dado, sizeof(Filme), 1, arq);
+  for (p = l.prim->prox; p != NULL; p = p->prox) {
+    fwrite(&(p->elem), sizeof(Filme), 1, arq);
   }
   fclose(arq);
 }
 
-// Libera a memória de todos os nós (usada antes de encerrar o programa)
-void liberarFilmes(NoFilme *lista) {
-  while (lista != NULL) {
-    // Guarda o nó, avança para o próximo e só então libera
-    NoFilme *aux = lista;
-    lista = lista->prox;
+// Libera a memória de todas as caixas, começando pela cabeça (usada antes de encerrar)
+void liberar_filmes(ListaFilmes *l) {
+  ponteiro_filme aux;
+
+  while (l->prim != NULL) {
+    // Guarda a caixa, avança para a próxima e só então libera
+    aux = l->prim;
+    l->prim = l->prim->prox;
     free(aux);
   }
 }

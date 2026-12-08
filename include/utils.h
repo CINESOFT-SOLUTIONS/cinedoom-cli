@@ -5,15 +5,15 @@
 void pausar();
 
 // Lê uma linha de texto (com espaços) e tira o \n do final
-void lerString(char *texto, int tamanho);
+void ler_string(char *texto, int tamanho);
 
 // Lê um número inteiro, repetindo até o usuário digitar um válido
-int lerInt();
+int ler_int();
 
 // Devolve 1 se o texto for vazio ou só tiver espaços
-int textoVazio(char *texto);
+int texto_vazio(char *texto);
 
 // Lê um inteiro, repetindo até ele estar dentro do intervalo
-int lerIntervalo(int min, int max);
+int ler_intervalo(int min, int max);
 
 #endif

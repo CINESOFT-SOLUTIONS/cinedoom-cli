@@ -3,31 +3,40 @@
 
 #include "sessoes.h"
 
+// Dados de um ingresso (é o que vai para o arquivo)
 typedef struct {
-    int codigo, codSessao;
-    int fileira, coluna;
-    char cliente[51];
+  int codigo, cod_sessao;
+  int fileira, coluna;
+  char cliente[51];
 } Ingresso;
 
-// Nó da lista simplesmente encadeada
-typedef struct NoIngresso {
-    Ingresso dado;
-    struct NoIngresso *prox;
-} NoIngresso;
+// Caixa da lista: guarda um ingresso e aponta para a próxima caixa
+typedef struct CaixaIngresso {
+  Ingresso elem;
+  struct CaixaIngresso *prox;
+} CaixaIngresso;
 
-// Vende um ingresso e ocupa o assento na sessão; devolve o início da lista
-NoIngresso *venderIngresso(NoIngresso *lista, NoSessao *sessoes, NoFilme *filmes);
+typedef CaixaIngresso *ponteiro_ingresso;
 
-// Cancela um ingresso e libera o assento; devolve o início da lista
-NoIngresso *cancelarIngresso(NoIngresso *lista, NoSessao *sessoes);
+// Lista com cabeça: prim aponta para a cabeça (caixa sem ingresso) e ult para a última caixa
+typedef struct {
+  ponteiro_ingresso prim, ult;
+  int qtd;
+} ListaIngressos;
 
-// Monta a lista a partir de dados/ingressos.bin e marca os assentos nas sessões
-NoIngresso *carregarIngressos(NoSessao *sessoes);
+// Vende um ingresso e ocupa o assento na sessão
+void vender_ingresso(ListaIngressos *l, ListaSessoes sessoes, ListaFilmes filmes);
+
+// Cancela um ingresso e libera o assento
+void cancelar_ingresso(ListaIngressos *l, ListaSessoes sessoes);
+
+// Cria a lista vazia (só com a cabeça) e insere nela os ingressos gravados em dados/ingressos.bin
+void carregar_ingressos(ListaIngressos *l);
 
 // Grava a lista em dados/ingressos.bin
-void salvarIngressos(NoIngresso *lista);
+void salvar_ingressos(ListaIngressos l);
 
-// Libera a memória de todos os nós
-void liberarIngressos(NoIngresso *lista);
+// Libera a memória de todas as caixas, inclusive a cabeça
+void liberar_ingressos(ListaIngressos *l);
 
 #endif

@@ -3,13 +3,13 @@
 #include <stdio.h>
 
 // Mostra as opções do menu principal
-void exibirMenu() {
+void exibir_menu() {
   printf("\n============= CINEDOOM =============\n");
   printf("[1] Cadastrar filme\n");
-  printf("[2] Listar filmes\n");
+  printf("[2] Exibir filmes\n");
   printf("[3] Excluir filme\n");
   printf("[4] Cadastrar sessao\n");
-  printf("[5] Listar sessoes\n");
+  printf("[5] Exibir sessoes\n");
   printf("[6] Excluir sessao\n");
   printf("[7] Vender ingresso\n");
   printf("[8] Cancelar ingresso\n");
@@ -17,75 +17,80 @@ void exibirMenu() {
 }
 
 // Fica no main porque usa os filmes e as sessões
-NoFilme *excluirFilme(NoFilme *filmes, NoSessao *sessoes) {
+void excluir_filme(ListaFilmes *filmes, ListaSessoes sessoes) {
+  int codigo;
+
   printf("\n========== Excluir Filme ===========\n");
-  if (filmes == NULL) {
+  if (filmes->prim == filmes->ult) {
     printf("Nenhum filme cadastrado.\n");
-    return filmes;
+    return;
   }
-  listarFilmes(filmes);
+  exibir_filmes(*filmes);
   printf("\nCodigo do filme: ");
-  int codigo = lerInt();
-  if (buscarFilme(filmes, codigo) == NULL) {
+  codigo = ler_int();
+  if (buscar_filme(*filmes, codigo) == NULL) {
     printf("Filme nao encontrado.\n");
-    return filmes;
+    return;
   }
 
   // Um filme que ainda tem sessão não pode ser excluído
-  if (filmeTemSessao(sessoes, codigo)) {
+  if (filme_tem_sessao(sessoes, codigo)) {
     printf("Nao pode excluir: o filme tem sessao cadastrada.\n");
-    return filmes;
+    return;
   }
+  remover_filme(filmes, codigo);
   printf("Filme excluido!\n");
-  return removerFilme(filmes, codigo);
 }
 
-// Carrega os dados, repete o menu até o usuário escolher 0 e libera a memória
+// Carrega as listas dos arquivos, repete o menu até o usuário escolher 0 e grava tudo ao sair
 int main() {
-  // Os ingressos vêm por último porque marcam os assentos das sessões
-  NoFilme *filmes = carregarFilmes();
-  NoSessao *sessoes = carregarSessoes();
-  NoIngresso *ingressos = carregarIngressos(sessoes);
+  ListaFilmes filmes;
+  ListaSessoes sessoes;
+  ListaIngressos ingressos;
   int opcao;
+
+  // Cria as três listas vazias (só com a cabeça) e coloca nelas o que estava gravado nos arquivos
+  carregar_filmes(&filmes);
+  carregar_sessoes(&sessoes);
+  carregar_ingressos(&ingressos);
 
   // Cada volta mostra o menu, lê a opção e executa a funcionalidade escolhida
   do {
-    exibirMenu();
-    opcao = lerInt();
+    exibir_menu();
+    opcao = ler_int();
     switch (opcao) {
     case 1:
 
-      // As funções devolvem o início da lista (que pode mudar), e depois de cada mudança os dados são salvos
-      filmes = cadastrarFilme(filmes);
-      salvarFilmes(filmes);
+      // Quem muda a lista recebe o endereço dela (&); quem só lê recebe a lista
+      cadastrar_filme(&filmes);
       break;
     case 2:
-      listarFilmes(filmes);
+      exibir_filmes(filmes);
       break;
     case 3:
-      filmes = excluirFilme(filmes, sessoes);
-      salvarFilmes(filmes);
+      excluir_filme(&filmes, sessoes);
       break;
     case 4:
-      sessoes = cadastrarSessao(sessoes, filmes);
-      salvarSessoes(sessoes);
+      cadastrar_sessao(&sessoes, filmes);
       break;
     case 5:
-      listarSessoes(sessoes, filmes);
+      exibir_sessoes(sessoes, filmes);
       break;
     case 6:
-      sessoes = excluirSessao(sessoes, filmes);
-      salvarSessoes(sessoes);
+      excluir_sessao(&sessoes, filmes);
       break;
     case 7:
-      ingressos = venderIngresso(ingressos, sessoes, filmes);
-      salvarIngressos(ingressos);
+      vender_ingresso(&ingressos, sessoes, filmes);
       break;
     case 8:
-      ingressos = cancelarIngresso(ingressos, sessoes);
-      salvarIngressos(ingressos);
+      cancelar_ingresso(&ingressos, sessoes);
       break;
     case 0:
+
+      // Os dados só vão para os arquivos na saída do programa
+      salvar_filmes(filmes);
+      salvar_sessoes(sessoes);
+      salvar_ingressos(ingressos);
       printf("\n============ ATE LOGO! =============\n\n");
       break;
     default:
@@ -99,8 +104,8 @@ int main() {
   } while (opcao != 0);
 
   // Libera a memória das três listas antes de encerrar
-  liberarFilmes(filmes);
-  liberarSessoes(sessoes);
-  liberarIngressos(ingressos);
+  liberar_filmes(&filmes);
+  liberar_sessoes(&sessoes);
+  liberar_ingressos(&ingressos);
   return 0;
 }

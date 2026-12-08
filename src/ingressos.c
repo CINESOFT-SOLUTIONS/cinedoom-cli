@@ -3,42 +3,49 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// Insere no fim da lista e devolve o início dela
-NoIngresso *inserirIngresso(NoIngresso *lista, Ingresso ing) {
-  // Cria o nó novo; o prox é NULL porque ele será o último da lista
-  NoIngresso *novo = malloc(sizeof(NoIngresso));
-  novo->dado = ing;
-  novo->prox = NULL;
+// Cria a cabeça: uma caixa sem ingresso que fica sempre no início da lista
+void inicializa_ingressos(ListaIngressos *l) {
+  l->prim = (ponteiro_ingresso)malloc(sizeof(CaixaIngresso));
+  l->ult = l->prim;
+  l->prim->prox = NULL;
+  l->qtd = 0;
 
-  // Se a lista está vazia, o nó novo vira o primeiro
-  if (lista == NULL) {
-    return novo;
-  }
+  // A cabeça tem código 0, assim o primeiro cadastrado recebe o código 1
+  l->prim->elem.codigo = 0;
+}
 
-  // Anda até o último nó da lista
-  NoIngresso *atual = lista;
-  while (atual->prox != NULL) {
-    atual = atual->prox;
-  }
-  atual->prox = novo;
-  return lista;
+// Insere no fim da lista (como os códigos só crescem, ela continua em ordem de código)
+void inserir_ingresso(ListaIngressos *l, Ingresso x) {
+  ponteiro_ingresso q;
+
+  // Cria a caixa nova; o prox é NULL porque ela será a última
+  q = (ponteiro_ingresso)malloc(sizeof(CaixaIngresso));
+  q->elem = x;
+  q->prox = NULL;
+
+  // A última caixa passa a apontar para a nova, e a nova vira a última
+  l->ult->prox = q;
+  l->ult = q;
+  l->qtd++;
 }
 
 // Desenha a matriz de assentos da sessão: O = livre e X = ocupado
-void exibirMapa(NoSessao *sessao) {
+void exibir_mapa(Sessao x) {
+  int i, j;
+
   printf("\nMapa de assentos (O = livre, X = ocupado)\n\n   ");
 
   // Primeira linha: o número de cada coluna
-  for (int j = 0; j < COLUNAS; j++) {
+  for (j = 0; j < COLUNAS; j++) {
     printf("%3d", j + 1);
   }
   printf("\n");
 
   // Uma linha por fileira: o número dela e depois os assentos
-  for (int i = 0; i < FILEIRAS; i++) {
+  for (i = 0; i < FILEIRAS; i++) {
     printf("%3d", i + 1);
-    for (int j = 0; j < COLUNAS; j++) {
-      if (sessao->assentos[i][j] == 1) {
+    for (j = 0; j < COLUNAS; j++) {
+      if (x.assentos[i][j] == 1) {
         printf("  X");
       } else {
         printf("  O");
@@ -49,137 +56,129 @@ void exibirMapa(NoSessao *sessao) {
 }
 
 // Escolhe a sessão e o assento, pede o nome e registra o ingresso (a matriz da sessão também muda)
-NoIngresso *venderIngresso(NoIngresso *lista, NoSessao *sessoes,
-                           NoFilme *filmes) {
-  Ingresso ing = {0};
+void vender_ingresso(ListaIngressos *l, ListaSessoes sessoes, ListaFilmes filmes) {
+  Ingresso x = {0};
+  ponteiro_sessao sessao;
 
   printf("\n========= Vender Ingresso ==========\n");
-  if (sessoes == NULL) {
+  if (sessoes.prim == sessoes.ult) {
     printf("Nenhuma sessao cadastrada. Cadastre uma sessao antes.\n");
-    return lista;
+    return;
   }
-  listarSessoes(sessoes, filmes);
+  exibir_sessoes(sessoes, filmes);
   printf("\nCodigo da sessao: ");
-  ing.codSessao = lerInt();
+  x.cod_sessao = ler_int();
 
-  // Marca o assento na sessão do ingresso (por isso as sessões são carregadas antes)
-  NoSessao *sessao = buscarSessao(sessoes, ing.codSessao);
+  // sessao aponta para a caixa dentro da lista, então mudar a matriz por ela muda a sessão de verdade
+  sessao = buscar_sessao(sessoes, x.cod_sessao);
   if (sessao == NULL) {
     printf("Sessao nao encontrada.\n");
-    return lista;
+    return;
   }
 
-  exibirMapa(sessao);
+  exibir_mapa(sessao->elem);
 
   // O usuário conta a partir de 1 e a matriz a partir de 0
   printf("\nFileira (1 a %d): ", FILEIRAS);
-  ing.fileira = lerIntervalo(1, FILEIRAS) - 1;
+  x.fileira = ler_intervalo(1, FILEIRAS) - 1;
   printf("Coluna (1 a %d): ", COLUNAS);
-  ing.coluna = lerIntervalo(1, COLUNAS) - 1;
+  x.coluna = ler_intervalo(1, COLUNAS) - 1;
 
   // Um assento ocupado não pode ser vendido de novo
-  if (sessao->assentos[ing.fileira][ing.coluna] == 1) {
+  if (sessao->elem.assentos[x.fileira][x.coluna] == 1) {
     printf("Esse assento ja esta ocupado.\n");
-    return lista;
+    return;
   }
 
   printf("Nome do cliente (ate 50 letras): ");
-  lerString(ing.cliente, 51);
-  if (textoVazio(ing.cliente)) {
+  ler_string(x.cliente, 51);
+  if (texto_vazio(x.cliente)) {
     printf("O nome nao pode ser vazio.\n");
-    return lista;
+    return;
   }
 
-  // A lista fica em ordem de código, então o novo é o último + 1
-  ing.codigo = 1;
-  for (NoIngresso *atual = lista; atual != NULL; atual = atual->prox) {
-    ing.codigo = atual->dado.codigo + 1;
-  }
+  // A lista fica em ordem de código, então o novo é o código do último + 1 (com a lista vazia, o último é a cabeça)
+  x.codigo = l->ult->elem.codigo + 1;
 
   // Marca o assento como ocupado na matriz da sessão
-  sessao->assentos[ing.fileira][ing.coluna] = 1;
-  printf("Ingresso vendido com codigo %d!\n", ing.codigo);
-  return inserirIngresso(lista, ing);
+  sessao->elem.assentos[x.fileira][x.coluna] = 1;
+  inserir_ingresso(l, x);
+  printf("Ingresso vendido com codigo %d!\n", x.codigo);
 }
 
 // Mostra os ingressos, pede o código e remove o escolhido, liberando o assento dele
-NoIngresso *cancelarIngresso(NoIngresso *lista, NoSessao *sessoes) {
+void cancelar_ingresso(ListaIngressos *l, ListaSessoes sessoes) {
+  ponteiro_ingresso p, q;
+  ponteiro_sessao sessao;
+  int codigo;
+
   printf("\n======== Cancelar Ingresso =========\n");
-  if (lista == NULL) {
+  if (l->prim == l->ult) {
     printf("Nenhum ingresso vendido.\n");
-    return lista;
+    return;
   }
 
   // Mostra os ingressos para o usuário escolher
-  for (NoIngresso *atual = lista; atual != NULL; atual = atual->prox) {
-    printf("[%d] %s - sessao %d, fileira %d, coluna %d\n", atual->dado.codigo,
-           atual->dado.cliente, atual->dado.codSessao, atual->dado.fileira + 1,
-           atual->dado.coluna + 1);
+  for (p = l->prim->prox; p != NULL; p = p->prox) {
+    printf("[%d] %s - sessao %d, fileira %d, coluna %d\n", p->elem.codigo,
+           p->elem.cliente, p->elem.cod_sessao, p->elem.fileira + 1,
+           p->elem.coluna + 1);
   }
 
   printf("\nCodigo do ingresso: ");
-  int codigo = lerInt();
+  codigo = ler_int();
 
-  // Procura o ingresso guardando também o nó anterior a ele
-  NoIngresso *anterior = NULL, *atual = lista;
-  while (atual != NULL && atual->dado.codigo != codigo) {
-    anterior = atual;
-    atual = atual->prox;
+  // p para na caixa anterior à do ingresso procurado
+  p = l->prim;
+  while (p != l->ult && codigo > p->prox->elem.codigo) {
+    p = p->prox;
   }
-  if (atual == NULL) {
+
+  // Se p chegou na última caixa ou a seguinte tem outro código, o ingresso não existe
+  if (p == l->ult || codigo != p->prox->elem.codigo) {
     printf("Ingresso nao encontrado.\n");
-    return lista;
+    return;
   }
+  q = p->prox;
 
-  // Libera o assento na sessão
-  NoSessao *sessao = buscarSessao(sessoes, atual->dado.codSessao);
-  if (sessao != NULL) {
-    sessao->assentos[atual->dado.fileira][atual->dado.coluna] = 0;
-  }
+  // Libera o assento na sessão (ela sempre existe, porque uma sessão com ingresso não pode ser excluída)
+  sessao = buscar_sessao(sessoes, q->elem.cod_sessao);
+  sessao->elem.assentos[q->elem.fileira][q->elem.coluna] = 0;
 
-  // Se era o primeiro nó, o início da lista muda; senão, o anterior passa a apontar para o próximo
-  if (anterior == NULL) {
-    lista = atual->prox;
-  } else {
-    anterior->prox = atual->prox;
+  // p passa a apontar para a caixa seguinte a q, e se q era a última, p vira a última
+  p->prox = q->prox;
+  if (q == l->ult) {
+    l->ult = p;
   }
-  free(atual);
+  l->qtd--;
+  free(q);
   printf("Ingresso cancelado!\n");
-  return lista;
 }
 
-// Carrega os ingressos e marca os assentos ocupados
-NoIngresso *carregarIngressos(NoSessao *sessoes) {
-  NoIngresso *lista = NULL;
-  Ingresso ing;
+// Lê o arquivo e insere cada ingresso na lista (se o arquivo não existe, a lista continua vazia)
+void carregar_ingressos(ListaIngressos *l) {
+  Ingresso x;
 
   // "rb" abre o arquivo para leitura em binário
   FILE *arq = fopen("dados/ingressos.bin", "rb");
 
-  // Sem arquivo ainda (primeira vez que o programa roda): lista vazia
-  if (arq == NULL) {
-    return NULL;
-  }
+  // Cria a lista vazia (só com a cabeça), mesmo que o arquivo não exista
+  inicializa_ingressos(l);
 
-  // O fread devolve 1 enquanto conseguir ler um registro inteiro do arquivo
-  while (fread(&ing, sizeof(Ingresso), 1, arq) == 1) {
-    // Ignora ingresso com assento inválido (arquivo danificado)
-    if (ing.fileira < 0 || ing.fileira >= FILEIRAS || ing.coluna < 0 ||
-        ing.coluna >= COLUNAS) {
-      continue;
+  // Se arq é NULL, o arquivo ainda não existe (primeira vez que o programa roda)
+  if (arq != NULL) {
+    // O fread devolve 1 enquanto conseguir ler um registro inteiro do arquivo
+    while (fread(&x, sizeof(Ingresso), 1, arq) == 1) {
+      inserir_ingresso(l, x);
     }
-    lista = inserirIngresso(lista, ing);
-    NoSessao *sessao = buscarSessao(sessoes, ing.codSessao);
-    if (sessao != NULL) {
-      sessao->assentos[ing.fileira][ing.coluna] = 1;
-    }
+    fclose(arq);
   }
-  fclose(arq);
-  return lista;
 }
 
 // Regrava o arquivo com todos os ingressos da lista
-void salvarIngressos(NoIngresso *lista) {
+void salvar_ingressos(ListaIngressos l) {
+  ponteiro_ingresso p;
+
   // "wb" abre para escrita em binário e apaga o conteúdo antigo
   FILE *arq = fopen("dados/ingressos.bin", "wb");
 
@@ -190,18 +189,20 @@ void salvarIngressos(NoIngresso *lista) {
   }
 
   // Grava cada ingresso no arquivo (o fwrite grava a struct inteira de uma vez)
-  for (NoIngresso *atual = lista; atual != NULL; atual = atual->prox) {
-    fwrite(&atual->dado, sizeof(Ingresso), 1, arq);
+  for (p = l.prim->prox; p != NULL; p = p->prox) {
+    fwrite(&(p->elem), sizeof(Ingresso), 1, arq);
   }
   fclose(arq);
 }
 
-// Libera a memória de todos os nós (usada antes de encerrar o programa)
-void liberarIngressos(NoIngresso *lista) {
-  while (lista != NULL) {
-    // Guarda o nó, avança para o próximo e só então libera
-    NoIngresso *aux = lista;
-    lista = lista->prox;
+// Libera a memória de todas as caixas, começando pela cabeça (usada antes de encerrar)
+void liberar_ingressos(ListaIngressos *l) {
+  ponteiro_ingresso aux;
+
+  while (l->prim != NULL) {
+    // Guarda a caixa, avança para a próxima e só então libera
+    aux = l->prim;
+    l->prim = l->prim->prox;
     free(aux);
   }
 }

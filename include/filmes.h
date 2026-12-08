@@ -1,37 +1,46 @@
 #ifndef FILMES_H
 #define FILMES_H
 
+// Dados de um filme (é o que vai para o arquivo)
 typedef struct {
-    int codigo;
-    char titulo[51];
-    int duracao; // Em minutos
+  int codigo;
+  char titulo[51];
+  int duracao; // Em minutos
 } Filme;
 
-// Nó da lista simplesmente encadeada
-typedef struct NoFilme {
-    Filme dado;
-    struct NoFilme *prox;
-} NoFilme;
+// Caixa da lista: guarda um filme e aponta para a próxima caixa
+typedef struct CaixaFilme {
+  Filme elem;
+  struct CaixaFilme *prox;
+} CaixaFilme;
 
-// Devolve o nó do filme com esse código, ou NULL se não existir
-NoFilme *buscarFilme(NoFilme *lista, int codigo);
+typedef CaixaFilme *ponteiro_filme;
 
-// Lê os dados, valida e insere no fim da lista; devolve o início da lista
-NoFilme *cadastrarFilme(NoFilme *lista);
+// Lista com cabeça: prim aponta para a cabeça (caixa sem filme) e ult para a última caixa
+typedef struct {
+  ponteiro_filme prim, ult;
+  int qtd;
+} ListaFilmes;
 
-// Remove o filme com esse código (ele precisa existir); devolve o início da lista
-NoFilme *removerFilme(NoFilme *lista, int codigo);
+// Devolve a caixa do filme com esse código, ou NULL se não existir
+ponteiro_filme buscar_filme(ListaFilmes l, int codigo);
+
+// Lê os dados, valida e insere o filme na lista
+void cadastrar_filme(ListaFilmes *l);
+
+// Remove o filme com esse código (ele precisa existir)
+void remover_filme(ListaFilmes *l, int codigo);
 
 // Mostra todos os filmes
-void listarFilmes(NoFilme *lista);
+void exibir_filmes(ListaFilmes l);
 
-// Monta a lista a partir de dados/filmes.bin
-NoFilme *carregarFilmes();
+// Cria a lista vazia (só com a cabeça) e insere nela os filmes gravados em dados/filmes.bin
+void carregar_filmes(ListaFilmes *l);
 
 // Grava a lista em dados/filmes.bin
-void salvarFilmes(NoFilme *lista);
+void salvar_filmes(ListaFilmes l);
 
-// Libera a memória de todos os nós
-void liberarFilmes(NoFilme *lista);
+// Libera a memória de todas as caixas, inclusive a cabeça
+void liberar_filmes(ListaFilmes *l);
 
 #endif

@@ -38,10 +38,10 @@ Desenvolver um projeto compreendendo uma área real de mercado, contendo:
 ## Funcionalidades
 
 - [x] Cadastrar filme
-- [x] Listar filmes
+- [x] Exibir filmes
 - [x] Excluir filme
 - [x] Cadastrar sessão
-- [x] Listar sessões
+- [x] Exibir sessões
 - [x] Excluir sessão
 - [x] Vender ingresso
 - [x] Cancelar ingresso
@@ -57,4 +57,15 @@ gcc src/main.c src/filmes.c src/sessoes.c src/ingressos.c src/utils.c -I include
 ./cinedoom
 ```
 
-Detalhes em [docs/SPEC.md](docs/SPEC.md).
+Os dados ficam em `dados/` e são gravados quando o programa é encerrado pela opção `[0] Sair`.
+
+---
+
+## Como funciona (resumo)
+
+- Cada parte do sistema é um **TAD** com interface (`include/*.h`) e implementação (`src/*.c`): filmes, sessões e ingressos.
+- Os três TADs usam **lista simplesmente encadeada com cabeça** (`prim`, `ult`, `qtd`), no modelo visto em sala.
+- Cada sessão tem uma **matriz 8×10 de assentos** (0 = livre, 1 = ocupado).
+- Os dados são gravados em **arquivos binários** (`fwrite`/`fread`): carregados ao abrir e gravados ao sair.
+
+Requisitos e regras de negócio em [REQUISITOS.md](REQUISITOS.md). Roteiro da apresentação em [ROTEIRO.md](ROTEIRO.md).

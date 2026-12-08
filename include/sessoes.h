@@ -7,40 +7,49 @@
 #define FILEIRAS 8
 #define COLUNAS 10
 
+// Dados de uma sessão; a matriz de assentos fica aqui dentro, então vai junto para o arquivo
 typedef struct {
-    int codigo, codFilme;
-    int dia, mes, ano, hora, minuto;
+  int codigo, cod_filme;
+  int dia, mes, ano, hora, minuto;
+  int assentos[FILEIRAS][COLUNAS]; // 0 = livre, 1 = ocupado
 } Sessao;
 
-// A matriz fica no nó, por isso ela não vai para o arquivo
-typedef struct NoSessao {
-    Sessao dado;
-    int assentos[FILEIRAS][COLUNAS]; // 0 = livre, 1 = ocupado
-    struct NoSessao *prox;
-} NoSessao;
+// Caixa da lista: guarda uma sessão e aponta para a próxima caixa
+typedef struct CaixaSessao {
+  Sessao elem;
+  struct CaixaSessao *prox;
+} CaixaSessao;
 
-// Devolve o nó da sessão com esse código, ou NULL se não existir
-NoSessao *buscarSessao(NoSessao *lista, int codigo);
+typedef CaixaSessao *ponteiro_sessao;
 
-// Lê os dados, valida (data, horário e conflito) e insere; devolve o início da lista
-NoSessao *cadastrarSessao(NoSessao *lista, NoFilme *filmes);
+// Lista com cabeça: prim aponta para a cabeça (caixa sem sessão) e ult para a última caixa
+typedef struct {
+  ponteiro_sessao prim, ult;
+  int qtd;
+} ListaSessoes;
 
-// Remove uma sessão que não tenha ingresso vendido; devolve o início da lista
-NoSessao *excluirSessao(NoSessao *lista, NoFilme *filmes);
+// Devolve a caixa da sessão com esse código, ou NULL se não existir
+ponteiro_sessao buscar_sessao(ListaSessoes l, int codigo);
+
+// Lê os dados, valida (data, horário e conflito) e insere a sessão na lista
+void cadastrar_sessao(ListaSessoes *l, ListaFilmes filmes);
+
+// Remove uma sessão que não tenha ingresso vendido
+void excluir_sessao(ListaSessoes *l, ListaFilmes filmes);
 
 // Mostra todas as sessões com o título do filme
-void listarSessoes(NoSessao *lista, NoFilme *filmes);
+void exibir_sessoes(ListaSessoes l, ListaFilmes filmes);
 
 // Devolve 1 se existe sessão desse filme e 0 se não existe
-int filmeTemSessao(NoSessao *lista, int codFilme);
+int filme_tem_sessao(ListaSessoes l, int cod_filme);
 
-// Monta a lista a partir de dados/sessoes.bin
-NoSessao *carregarSessoes();
+// Insere na lista as sessões gravadas em dados/sessoes.bin
+void carregar_sessoes(ListaSessoes *l);
 
 // Grava a lista em dados/sessoes.bin
-void salvarSessoes(NoSessao *lista);
+void salvar_sessoes(ListaSessoes l);
 
-// Libera a memória de todos os nós
-void liberarSessoes(NoSessao *lista);
+// Libera a memória de todas as caixas, inclusive a cabeça
+void liberar_sessoes(ListaSessoes *l);
 
 #endif
