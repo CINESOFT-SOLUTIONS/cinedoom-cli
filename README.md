@@ -13,7 +13,7 @@
 
 - **Disciplina:** Algoritmos e Estruturas de Dados 1
 - **Professor:** Edmundo
-- **Instituição:** Universidade Federal de Goiás — Instituto de Informática
+- **Instituição:** Universidade Federal de Goiás, Instituto de Informática
 - **Data de Entrega:** 08/12/2026
 
 ---
@@ -67,4 +67,4 @@ Os dados ficam em `dados/` e são gravados quando o programa é encerrado pela o
 - Cada sessão tem uma **matriz 8×10 de assentos** (0 = livre, 1 = ocupado).
 - Os dados são gravados em **arquivos binários** (`fwrite`/`fread`): carregados ao abrir e gravados ao sair.
 
-Requisitos e regras de negócio em [REQUISITOS.md](REQUISITOS.md).
+Requisitos e regras de negócio em [REQUISITOS.md](REQUISITOS.md). Funções do sistema em [FUNCOES.md](FUNCOES.md).

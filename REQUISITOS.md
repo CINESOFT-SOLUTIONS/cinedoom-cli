@@ -1,4 +1,4 @@
-# Especificação do Sistema — CineDoom CLI
+# Especificação do Sistema CineDoom CLI
 
 ## 1. Estrutura de Arquivos
 
