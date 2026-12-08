@@ -1,5 +1,5 @@
-#include "sessoes.h"
-#include "utils.h"
+#include "../include/sessoes.h"
+#include "../include/utils.h"
 #include <stdio.h>
 #include <stdlib.h>
 

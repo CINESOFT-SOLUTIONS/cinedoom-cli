@@ -1,5 +1,5 @@
-#include "ingressos.h" // Já inclui sessoes.h e filmes.h
-#include "utils.h"
+#include "../include/ingressos.h" // Já inclui sessoes.h e filmes.h
+#include "../include/utils.h"
 #include <stdio.h>
 
 // Mostra as opções do menu principal

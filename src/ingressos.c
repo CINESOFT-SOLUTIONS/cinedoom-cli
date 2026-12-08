@@ -1,5 +1,5 @@
-#include "ingressos.h"
-#include "utils.h"
+#include "../include/ingressos.h"
+#include "../include/utils.h"
 #include <stdio.h>
 #include <stdlib.h>
 

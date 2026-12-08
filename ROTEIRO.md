@@ -380,7 +380,7 @@ Funções de apoio para o programa **não quebrar com entrada errada**:
 
 ```bash
 rm -f dados/*.bin
-gcc src/*.c -I include -o cinedoom
+gcc src/*.c -o cinedoom
 ./cinedoom
 ```
 

@@ -52,7 +52,7 @@ Desenvolver um projeto compreendendo uma área real de mercado, contendo:
 Execute a partir da raiz do projeto, para o programa encontrar a pasta `dados/`:
 
 ```bash
-gcc src/main.c src/filmes.c src/sessoes.c src/ingressos.c src/utils.c -I include -o cinedoom
+gcc src/main.c src/filmes.c src/sessoes.c src/ingressos.c src/utils.c -o cinedoom
 ./cinedoom
 ```
 

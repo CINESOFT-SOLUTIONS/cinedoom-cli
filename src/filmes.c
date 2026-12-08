@@ -1,5 +1,5 @@
-#include "filmes.h"
-#include "utils.h"
+#include "../include/filmes.h"
+#include "../include/utils.h"
 #include <stdio.h>
 #include <stdlib.h>
 
