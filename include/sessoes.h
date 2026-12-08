@@ -7,7 +7,8 @@
 #define FILEIRAS 8
 #define COLUNAS 10
 
-// Dados de uma sessão; a matriz de assentos fica aqui dentro, então vai junto para o arquivo
+/* Dados de uma sessão;
+   a matriz de assentos fica aqui dentro, então vai junto para o arquivo */
 typedef struct {
   int codigo, cod_filme;
   int dia, mes, ano, hora, minuto;
@@ -22,7 +23,8 @@ typedef struct CaixaSessao {
 
 typedef CaixaSessao *ponteiro_sessao;
 
-// Lista com cabeça: prim aponta para a cabeça (caixa sem sessão) e ult para a última caixa
+/* Lista com cabeça:
+   prim aponta para a cabeça (caixa sem sessão) e ult para a última caixa */
 typedef struct {
   ponteiro_sessao prim, ult;
   int qtd;
@@ -43,7 +45,8 @@ void exibir_sessoes(ListaSessoes l, ListaFilmes filmes);
 // Devolve 1 se existe sessão desse filme e 0 se não existe
 int filme_tem_sessao(ListaSessoes l, int cod_filme);
 
-// Insere na lista as sessões gravadas em dados/sessoes.bin
+/* Cria a lista vazia (só com a cabeça)
+   e insere nela as sessões gravadas em dados/sessoes.bin */
 void carregar_sessoes(ListaSessoes *l);
 
 // Grava a lista em dados/sessoes.bin

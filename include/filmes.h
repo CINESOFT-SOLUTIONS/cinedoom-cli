@@ -16,7 +16,8 @@ typedef struct CaixaFilme {
 
 typedef CaixaFilme *ponteiro_filme;
 
-// Lista com cabeça: prim aponta para a cabeça (caixa sem filme) e ult para a última caixa
+/* Lista com cabeça:
+   prim aponta para a cabeça (caixa sem filme) e ult para a última caixa */
 typedef struct {
   ponteiro_filme prim, ult;
   int qtd;
@@ -34,7 +35,8 @@ void remover_filme(ListaFilmes *l, int codigo);
 // Mostra todos os filmes
 void exibir_filmes(ListaFilmes l);
 
-// Cria a lista vazia (só com a cabeça) e insere nela os filmes gravados em dados/filmes.bin
+/* Cria a lista vazia (só com a cabeça)
+   e insere nela os filmes gravados em dados/filmes.bin */
 void carregar_filmes(ListaFilmes *l);
 
 // Grava a lista em dados/filmes.bin

@@ -42,14 +42,16 @@ void excluir_filme(ListaFilmes *filmes, ListaSessoes sessoes) {
   printf("Filme excluido!\n");
 }
 
-// Carrega as listas dos arquivos, repete o menu até o usuário escolher 0 e grava tudo ao sair
+// Carrega as listas dos arquivos, repete o menu até o usuário escolher 0 e
+// grava tudo ao sair
 int main() {
   ListaFilmes filmes;
   ListaSessoes sessoes;
   ListaIngressos ingressos;
   int opcao;
 
-  // Cria as três listas vazias (só com a cabeça) e coloca nelas o que estava gravado nos arquivos
+  // Cria as três listas vazias (só com a cabeça) e coloca nelas o que estava
+  // gravado nos arquivos
   carregar_filmes(&filmes);
   carregar_sessoes(&sessoes);
   carregar_ingressos(&ingressos);

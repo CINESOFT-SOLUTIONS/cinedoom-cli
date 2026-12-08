@@ -55,7 +55,8 @@ void exibir_mapa(Sessao x) {
   }
 }
 
-// Escolhe a sessão e o assento, pede o nome e registra o ingresso (a matriz da sessão também muda)
+/* Escolhe a sessão e o assento, pede o nome e registra o ingresso
+   (a matriz da sessão também muda) */
 void vender_ingresso(ListaIngressos *l, ListaSessoes sessoes, ListaFilmes filmes) {
   Ingresso x = {0};
   ponteiro_sessao sessao;
@@ -69,7 +70,8 @@ void vender_ingresso(ListaIngressos *l, ListaSessoes sessoes, ListaFilmes filmes
   printf("\nCodigo da sessao: ");
   x.cod_sessao = ler_int();
 
-  // sessao aponta para a caixa dentro da lista, então mudar a matriz por ela muda a sessão de verdade
+  /* sessao aponta para a caixa dentro da lista,
+     então mudar a matriz por ela muda a sessão de verdade */
   sessao = buscar_sessao(sessoes, x.cod_sessao);
   if (sessao == NULL) {
     printf("Sessao nao encontrada.\n");
@@ -97,7 +99,8 @@ void vender_ingresso(ListaIngressos *l, ListaSessoes sessoes, ListaFilmes filmes
     return;
   }
 
-  // A lista fica em ordem de código, então o novo é o código do último + 1 (com a lista vazia, o último é a cabeça)
+  /* A lista fica em ordem de código, então o novo é o código do último + 1
+     (com a lista vazia, o último é a cabeça) */
   x.codigo = l->ult->elem.codigo + 1;
 
   // Marca o assento como ocupado na matriz da sessão
@@ -141,7 +144,8 @@ void cancelar_ingresso(ListaIngressos *l, ListaSessoes sessoes) {
   }
   q = p->prox;
 
-  // Libera o assento na sessão (ela sempre existe, porque uma sessão com ingresso não pode ser excluída)
+  /* Libera o assento na sessão
+     (ela sempre existe, porque uma sessão com ingresso não pode ser excluída) */
   sessao = buscar_sessao(sessoes, q->elem.cod_sessao);
   sessao->elem.assentos[q->elem.fileira][q->elem.coluna] = 0;
 
@@ -155,7 +159,8 @@ void cancelar_ingresso(ListaIngressos *l, ListaSessoes sessoes) {
   printf("Ingresso cancelado!\n");
 }
 
-// Lê o arquivo e insere cada ingresso na lista (se o arquivo não existe, a lista continua vazia)
+/* Lê o arquivo e insere cada ingresso na lista
+   (se o arquivo não existe, a lista continua vazia) */
 void carregar_ingressos(ListaIngressos *l) {
   Ingresso x;
 

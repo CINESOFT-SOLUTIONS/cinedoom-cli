@@ -134,7 +134,8 @@ void cadastrar_sessao(ListaSessoes *l, ListaFilmes filmes) {
     return;
   }
 
-  // A lista fica em ordem de código, então o novo é o código do último + 1 (com a lista vazia, o último é a cabeça)
+  /* A lista fica em ordem de código, então o novo é o código do último + 1
+     (com a lista vazia, o último é a cabeça) */
   x.codigo = l->ult->elem.codigo + 1;
 
   inserir_sessao(l, x);
@@ -219,7 +220,8 @@ void excluir_sessao(ListaSessoes *l, ListaFilmes filmes) {
   printf("Sessao excluida!\n");
 }
 
-// Lê o arquivo e insere cada sessão na lista (se o arquivo não existe, a lista continua vazia)
+/* Lê o arquivo e insere cada sessão na lista
+   (se o arquivo não existe, a lista continua vazia) */
 void carregar_sessoes(ListaSessoes *l) {
   Sessao x;
 
@@ -231,7 +233,8 @@ void carregar_sessoes(ListaSessoes *l) {
 
   // Se arq é NULL, o arquivo ainda não existe (primeira vez que o programa roda)
   if (arq != NULL) {
-    // O fread devolve 1 enquanto conseguir ler um registro inteiro (já com a matriz de assentos)
+    /* O fread devolve 1 enquanto conseguir ler um registro inteiro
+       (já com a matriz de assentos) */
     while (fread(&x, sizeof(Sessao), 1, arq) == 1) {
       inserir_sessao(l, x);
     }
@@ -252,7 +255,8 @@ void salvar_sessoes(ListaSessoes l) {
     return;
   }
 
-  // Grava cada sessão no arquivo (o fwrite grava a struct inteira, com a matriz, de uma vez)
+  /* Grava cada sessão no arquivo
+     (o fwrite grava a struct inteira, com a matriz, de uma vez) */
   for (p = l.prim->prox; p != NULL; p = p->prox) {
     fwrite(&(p->elem), sizeof(Sessao), 1, arq);
   }

@@ -18,7 +18,8 @@ typedef struct CaixaIngresso {
 
 typedef CaixaIngresso *ponteiro_ingresso;
 
-// Lista com cabeça: prim aponta para a cabeça (caixa sem ingresso) e ult para a última caixa
+/* Lista com cabeça:
+   prim aponta para a cabeça (caixa sem ingresso) e ult para a última caixa */
 typedef struct {
   ponteiro_ingresso prim, ult;
   int qtd;
@@ -30,7 +31,8 @@ void vender_ingresso(ListaIngressos *l, ListaSessoes sessoes, ListaFilmes filmes
 // Cancela um ingresso e libera o assento
 void cancelar_ingresso(ListaIngressos *l, ListaSessoes sessoes);
 
-// Cria a lista vazia (só com a cabeça) e insere nela os ingressos gravados em dados/ingressos.bin
+/* Cria a lista vazia (só com a cabeça)
+   e insere nela os ingressos gravados em dados/ingressos.bin */
 void carregar_ingressos(ListaIngressos *l);
 
 // Grava a lista em dados/ingressos.bin

@@ -55,7 +55,8 @@ void cadastrar_filme(ListaFilmes *l) {
   printf("Duracao em minutos (30 a 360): ");
   x.duracao = ler_intervalo(30, 360);
 
-  // A lista fica em ordem de código, então o novo é o código do último + 1 (com a lista vazia, o último é a cabeça)
+  /* A lista fica em ordem de código, então o novo é o código do último + 1
+     (com a lista vazia, o último é a cabeça) */
   x.codigo = l->ult->elem.codigo + 1;
 
   inserir_filme(l, x);
@@ -83,7 +84,8 @@ void exibir_filmes(ListaFilmes l) {
 void remover_filme(ListaFilmes *l, int codigo) {
   ponteiro_filme p, q;
 
-  // p para na caixa anterior à do filme (graças à cabeça, até o primeiro filme tem uma anterior)
+  /* p para na caixa anterior à do filme
+     (graças à cabeça, até o primeiro filme tem uma anterior) */
   p = l->prim;
   while (p != l->ult && codigo > p->prox->elem.codigo) {
     p = p->prox;
@@ -101,7 +103,8 @@ void remover_filme(ListaFilmes *l, int codigo) {
   free(q);
 }
 
-// Lê o arquivo e insere cada filme na lista (se o arquivo não existe, a lista continua vazia)
+/* Lê o arquivo e insere cada filme na lista
+   (se o arquivo não existe, a lista continua vazia) */
 void carregar_filmes(ListaFilmes *l) {
   Filme x;
 
