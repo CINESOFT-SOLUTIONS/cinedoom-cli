@@ -28,9 +28,9 @@ O menu principal tem uma opção para cada funcionalidade e `[0]` para sair.
 
 | TAD | Estrutura | Justificativa |
 |-----|-----------|---------------|
-| Filme | Lista simplesmente encadeada com cabeça | Os filmes crescem sem tamanho definido |
-| Sessão | Lista simplesmente encadeada com cabeça | Para achar conflito basta percorrer a lista uma vez |
-| Ingresso | Lista simplesmente encadeada com cabeça | Não dá para prever o número de vendas |
+| Filme | Lista simplesmente encadeada | Os filmes crescem sem tamanho definido |
+| Sessão | Lista simplesmente encadeada | Para achar conflito basta percorrer a lista uma vez |
+| Ingresso | Lista simplesmente encadeada | Não dá para prever o número de vendas |
 
 Cada lista segue o modelo visto em sala: os dados ficam numa struct própria, a **caixa** guarda os dados e o ponteiro `prox`, e a **lista** guarda `prim` (a cabeça, uma caixa sem dados), `ult` (a última caixa) e `qtd`. A lista está vazia quando `prim == ult`.
 
