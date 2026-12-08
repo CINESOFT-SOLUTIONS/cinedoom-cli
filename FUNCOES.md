@@ -115,7 +115,7 @@ Todas são internas, menos `filme_tem_sessao`, que é usada pelo `main`.
 
 | Função | Acesso | O que faz |
 |--------|--------|-----------|
-| `int ler_int()` | Pública | Repete até o usuário digitar um número sozinho na linha (`abc` e `12abc` não passam) |
+| `int ler_int()` | Pública | Repete até o usuário digitar um número sozinho na linha |
 | `int ler_intervalo(int min, int max)` | Pública | Usa `ler_int` e repete até o número estar entre `min` e `max` |
 | `void ler_string(char *texto, int tamanho)` | Pública | Lê a linha inteira com `fgets` e troca o `\n` final por `\0` |
 | `int texto_vazio(char *texto)` | Pública | Devolve 1 se o texto só tem espaços |

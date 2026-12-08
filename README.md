@@ -4,12 +4,12 @@
 
 ## Equipe
 
-| # | Nome |
+| Matrícula | Nome |
 |---|------|
-| 1 | Carlos Eduardo Freire da Silva |
-| 2 | Gabriel Henrique Lourenço Dias |
-| 3 | Kayque Vicente Silva |
-| 4 | Yury Nogueira de Oliveira Silva |
+| 202602990 | Carlos Eduardo Freire da Silva |
+| 202602992 | Gabriel Henrique Lourenço Dias |
+| 202605511 | Kayque Vicente Silva |
+| 202600700 | Yury Nogueira de Oliveira Silva |
 
 - **Disciplina:** Algoritmos e Estruturas de Dados 1
 - **Professor:** Edmundo
