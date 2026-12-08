@@ -47,16 +47,61 @@ Desenvolver um projeto compreendendo uma área real de mercado, contendo:
 
 ---
 
-## Como compilar
+## Como compilar e executar
 
-Execute a partir da raiz do projeto, para o programa encontrar a pasta `dados/`:
+Na raiz do projeto (a pasta `cinedoom-cli`):
 
 ```bash
-gcc src/main.c src/filmes.c src/sessoes.c src/ingressos.c src/utils.c -o cinedoom
+gcc src/*.c -o cinedoom
 ./cinedoom
 ```
 
-Os dados ficam em `dados/` e são gravados quando o programa é encerrado pela opção `[0] Sair`.
+### Compilar: `gcc src/*.c -o cinedoom`
+
+| Parte | Significado |
+|-------|-------------|
+| `gcc` | Compilador de C: lê o código e gera o programa |
+| `src/*.c` | Todos os `.c` da pasta `src` (o `*` quer dizer "todos") |
+| `-o cinedoom` | Nome do programa gerado (`-o` de *output*). Sem isso, o arquivo se chama `a.out` |
+
+Os `.h` não entram no comando porque não são compilados sozinhos: cada `.c` inclui os que usa com `#include "../include/filmes.h"`, e o gcc os encontra por esse caminho.
+
+O gcc compila cada `.c` separadamente e depois junta tudo num único programa (etapa chamada de *linkagem*). É nessa etapa que a chamada `cadastrar_filme(&filmes)` do `main.c` é ligada ao código que está em `filmes.c`.
+
+Se o comando não mostrar nada, a compilação deu certo. Em caso de erro, o gcc mostra o arquivo e a linha.
+
+Para ver também os avisos (*warnings*), que apontam trechos suspeitos como variáveis não usadas:
+
+```bash
+gcc -Wall -Wextra src/*.c -o cinedoom
+```
+
+### Executar: `./cinedoom`
+
+| Parte | Significado |
+|-------|-------------|
+| `./` | "Nesta pasta": o terminal só procura programas nas pastas do sistema |
+| `cinedoom` | O programa gerado na compilação |
+
+Execute sempre a partir da raiz do projeto. O programa abre `dados/filmes.bin`, `dados/sessoes.bin` e `dados/ingressos.bin`, e esses caminhos são relativos à pasta atual. Executando de outra pasta, ele não encontra os dados.
+
+Os dados são carregados ao abrir o programa e gravados quando ele é encerrado pela opção `[0] Sair`.
+
+### Quando compilar de novo
+
+Sempre que algum `.c` ou `.h` for alterado. O executável reflete o código do momento em que foi compilado.
+
+### Começar sem dados
+
+```bash
+rm -f dados/*.bin        # apaga os dados gravados (-f evita erro se não houver nenhum)
+gcc src/*.c -o cinedoom
+./cinedoom
+```
+
+### No Windows
+
+Com o gcc instalado (por exemplo, pelo MinGW), o comando de compilação é o mesmo. Para executar, use `cinedoom.exe` no Prompt de Comando ou `.\cinedoom` no PowerShell.
 
 ---
 
