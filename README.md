@@ -1,6 +1,6 @@
 # CineDoom - CLI
 
-> Sistema de gerenciamento de cinema via linha de comando, desenvolvido em C como trabalho da disciplina de Algoritmos e Estruturas de Dados 1.
+> Sistema de gerenciamento de cinema via terminal, desenvolvido em C como trabalho da disciplina de Algoritmos e Estruturas de Dados 1.
 
 ## Equipe
 
@@ -14,8 +14,7 @@
 - **Disciplina:** Algoritmos e Estruturas de Dados 1
 - **Professor:** Edmundo
 - **Instituição:** Universidade Federal de Goiás — Instituto de Informática
-- **Prazo:** Primeira quinzena de dezembro
-- **Peso:** 0.2 na média final
+- **Data de Entrega:** 08/12/2026
 
 ---
 
@@ -35,7 +34,7 @@ Desenvolver um projeto compreendendo uma área real de mercado, contendo:
 
 ---
 
-## Funcionalidades
+## Funcionalidades Escolhidas
 
 - [x] Cadastrar filme
 - [x] Exibir filmes
@@ -68,4 +67,4 @@ Os dados ficam em `dados/` e são gravados quando o programa é encerrado pela o
 - Cada sessão tem uma **matriz 8×10 de assentos** (0 = livre, 1 = ocupado).
 - Os dados são gravados em **arquivos binários** (`fwrite`/`fread`): carregados ao abrir e gravados ao sair.
 
-Requisitos e regras de negócio em [REQUISITOS.md](REQUISITOS.md). Roteiro da apresentação em [ROTEIRO.md](ROTEIRO.md).
+Requisitos e regras de negócio em [REQUISITOS.md](REQUISITOS.md).
