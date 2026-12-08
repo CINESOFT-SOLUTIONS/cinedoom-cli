@@ -4,9 +4,9 @@
 
 ```
 cinedoom-cli/
-├── include/    ← filmes.h, sessoes.h, ingressos.h, utils.h
-├── src/        ← main.c, filmes.c, sessoes.c, ingressos.c, utils.c
-└── dados/      ← filmes.bin, sessoes.bin, ingressos.bin
+├── include/    <- filmes.h, sessoes.h, ingressos.h, utils.h
+├── src/        <- main.c, filmes.c, sessoes.c, ingressos.c, utils.c
+└── dados/      <- filmes.bin, sessoes.bin, ingressos.bin
 ```
 
 ## 2. Funcionalidades
