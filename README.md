@@ -20,7 +20,7 @@
 
 ## Especificação do Projeto
 
-### Tema
+### Proposta
 
 Desenvolver um trabalho contendo TADs (Tipos Abstratos de Dados) definidas pelo grupo. O tema deve ser apresentado ao professor antes de iniciar o desenvolvimento.
 
@@ -33,6 +33,12 @@ Desenvolver um projeto compreendendo uma área real de mercado, contendo:
 - TADs bem definidas
 
 ---
+
+## Tema Escolhido
+
+**Gerenciamento de cinema.** O sistema simula a bilheteria de um cinema com uma sala de 8 fileiras (A a H) e 10 assentos por fileira. O funcionário cadastra os filmes em cartaz, monta a programação com as sessões de cada filme (data e horário) e vende os ingressos, escolhendo o assento no mapa da sala.
+
+Escolhemos esse tema porque ele usa naturalmente as estruturas vistas na disciplina: filmes, sessões e ingressos são listas que crescem e diminuem durante o uso, e o mapa de assentos é uma matriz. Ele também traz regras de um cinema real, como não marcar duas sessões no mesmo horário, não vender o mesmo assento duas vezes e não excluir um filme que ainda tem sessão.
 
 ## Funcionalidades Escolhidas
 
@@ -56,47 +62,14 @@ gcc src/*.c -o cinedoom
 ./cinedoom
 ```
 
-### Compilar: `gcc src/*.c -o cinedoom`
+O `gcc` compila todos os `.c` da pasta `src` e gera o programa `cinedoom`. Os `.h` não entram no comando, porque cada `.c` já os inclui com `#include`.
 
-| Parte | Significado |
-|-------|-------------|
-| `gcc` | Compilador de C: lê o código e gera o programa |
-| `src/*.c` | Todos os `.c` da pasta `src` (o `*` quer dizer "todos") |
-| `-o cinedoom` | Nome do programa gerado (`-o` de *output*). Sem isso, o arquivo se chama `a.out` |
+Execute sempre a partir da raiz: o programa lê e grava os arquivos em `dados/` usando caminhos relativos. Os dados são carregados ao abrir o programa e gravados ao sair pela opção `[0] Sair`.
 
-Os `.h` não entram no comando porque não são compilados sozinhos: cada `.c` inclui os que usa com `#include "../include/filmes.h"`, e o gcc os encontra por esse caminho.
-
-O gcc compila cada `.c` separadamente e depois junta tudo num único programa (etapa chamada de *linkagem*). É nessa etapa que a chamada `cadastrar_filme(&filmes)` do `main.c` é ligada ao código que está em `filmes.c`.
-
-Se o comando não mostrar nada, a compilação deu certo. Em caso de erro, o gcc mostra o arquivo e a linha.
-
-Para ver também os avisos (*warnings*), que apontam trechos suspeitos como variáveis não usadas:
+Para começar sem dados, apague os arquivos gravados:
 
 ```bash
-gcc -Wall -Wextra src/*.c -o cinedoom
-```
-
-### Executar: `./cinedoom`
-
-| Parte | Significado |
-|-------|-------------|
-| `./` | "Nesta pasta": o terminal só procura programas nas pastas do sistema |
-| `cinedoom` | O programa gerado na compilação |
-
-Execute sempre a partir da raiz do projeto. O programa abre `dados/filmes.bin`, `dados/sessoes.bin` e `dados/ingressos.bin`, e esses caminhos são relativos à pasta atual. Executando de outra pasta, ele não encontra os dados.
-
-Os dados são carregados ao abrir o programa e gravados quando ele é encerrado pela opção `[0] Sair`.
-
-### Quando compilar de novo
-
-Sempre que algum `.c` ou `.h` for alterado. O executável reflete o código do momento em que foi compilado.
-
-### Começar sem dados
-
-```bash
-rm -f dados/*.bin        # apaga os dados gravados (-f evita erro se não houver nenhum)
-gcc src/*.c -o cinedoom
-./cinedoom
+rm -f dados/*.bin
 ```
 
 ---

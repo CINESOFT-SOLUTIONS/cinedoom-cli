@@ -22,7 +22,7 @@ O sistema tem **40 funções** em 5 arquivos.
 | **Funcionalidades do menu** | Uma para cada opção de 1 a 8: pedem os dados, validam e chamam as operações da lista | **Não.** Cada uma tem as suas regras |
 | **Regras (verificações)** | Respondem sim (1) ou não (0) a uma pergunta, ou fazem um cálculo | Não |
 | **Exibição** | Mostram o menu e o mapa de assentos | Não |
-| **Utilitárias** | Leem o números ou letras digitados e limpam a tela | Não se aplica (só existem em utils.c) |
+| **Utilitárias** | Leem números ou letras digitados e limpam a tela | Não se aplica (só existem em utils.c) |
 | **`main`** | Carrega os dados, repete o menu, grava ao sair e libera a memória | Não se aplica (só existe uma) |
 
 ### Por tipo de retorno
@@ -31,6 +31,7 @@ O sistema tem **40 funções** em 5 arquivos.
 |---------|----------------|----------|
 | `void` | A função faz algo e não precisa devolver nada | `cadastrar_filme`, `inserir_filme`, `salvar_filmes` |
 | `int` | Devolve um número ou um sim/não (1/0) | `ler_int`, `tem_conflito`, `dias_do_mes` |
+| `char` | Devolve um caractere | `ler_letra` (a letra da fileira, em maiúscula) |
 | `ponteiro_filme` / `ponteiro_sessao` | Devolve o endereço de uma caixa da lista, ou `NULL` se não achar | `buscar_filme`, `buscar_sessao` |
 
 A busca devolve o **endereço** da caixa, e não uma cópia, porque `vender_ingresso` e `cancelar_ingresso` precisam alterar a matriz de assentos da sessão que está na lista.
